@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, Filter, Sparkles, MapPin, SlidersHorizontal, RefreshCcw } from 'lucide-react';
+import { Search, Filter, Sparkles, SlidersHorizontal, RefreshCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import client from '../../api/client';
 import PackageCard from '../../components/common/PackageCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
@@ -16,6 +16,11 @@ export default function PackagesPage() {
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedSort, setSelectedSort] = useState('default');
+
+  // --- PAGINATION STATES ---
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const limit = 9; // Ek page pe 9 packages (3x3 grid)
 
   const categories = [
     'All',
@@ -33,7 +38,9 @@ export default function PackagesPage() {
       setLoading(true);
       setError('');
 
-      const params = {};
+      // Backend ko page aur limit bhejo
+      const params = { page: currentPage, limit: limit };
+      
       if (selectedCategory && selectedCategory !== 'All') {
         params.category = selectedCategory;
       }
@@ -45,10 +52,13 @@ export default function PackagesPage() {
       }
 
       const res = await client.get('/packages', { params });
+      
       if (res.data && res.data.packages) {
         setPackages(res.data.packages);
+        setTotalPages(res.data.totalPages || 1); // Total pages set karo
       } else {
         setPackages([]);
+        setTotalPages(1);
       }
     } catch (err) {
       console.error('Failed to load packages:', err);
@@ -59,19 +69,34 @@ export default function PackagesPage() {
     }
   };
 
+  // Jab bhi page, category ya sort change hoga, fetch chalega
   useEffect(() => {
     fetchPackages();
-  }, [selectedCategory, selectedSort]);
+  }, [selectedCategory, selectedSort, currentPage]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    setCurrentPage(1); // Search karne pe wapas page 1 pe jao
     fetchPackages();
+  };
+
+  // Category change hone pe page reset karo
+  const handleCategorySelect = (cat) => {
+    setSelectedCategory(cat);
+    setCurrentPage(1); 
+  };
+
+  // Sort change hone pe page reset karo
+  const handleSortChange = (e) => {
+    setSelectedSort(e.target.value);
+    setCurrentPage(1);
   };
 
   const handleResetFilters = () => {
     setSearchQuery('');
     setSelectedCategory('All');
     setSelectedSort('default');
+    setCurrentPage(1); // Reset pe page 1
     setSearchParams({});
   };
 
@@ -124,7 +149,7 @@ export default function PackagesPage() {
               <SlidersHorizontal className="w-4 h-4 text-stone-500 shrink-0" />
               <select
                 value={selectedSort}
-                onChange={(e) => setSelectedSort(e.target.value)}
+                onChange={handleSortChange}
                 className="w-full md:w-auto text-sm border border-stone-300 rounded-xl px-3 py-2.5 bg-white text-stone-700 focus:outline-none focus:border-gold-500"
               >
                 <option value="default">Sort by: Default</option>
@@ -143,7 +168,7 @@ export default function PackagesPage() {
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => handleCategorySelect(cat)}
                 className={`text-xs px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition-all ${
                   selectedCategory === cat
                     ? 'bg-maroon-800 text-gold-200 font-semibold shadow-xs'
@@ -177,6 +202,7 @@ export default function PackagesPage() {
             <div className="flex items-center justify-between mb-6">
               <p className="text-sm text-stone-600 font-medium">
                 Showing <span className="font-bold text-maroon-900">{packages.length}</span> pilgrimage itineraries
+                {totalPages > 1 && <span className="ml-1 text-stone-500">(Page {currentPage} of {totalPages})</span>}
               </p>
               {(searchQuery || selectedCategory !== 'All' || selectedSort !== 'default') && (
                 <button
@@ -193,9 +219,46 @@ export default function PackagesPage() {
                 <PackageCard key={pkg._id} pkg={pkg} />
               ))}
             </div>
+
+            {/* ========================================= */}
+            {/* PAGINATION BUTTONS (Naya Section) */}
+            {/* ========================================= */}
+            {totalPages > 1 && (
+              <div className="flex justify-center items-center space-x-4 mt-12 mb-8">
+                <button 
+                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))} 
+                  disabled={currentPage === 1}
+                  className={`flex items-center space-x-1 px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all ${
+                    currentPage === 1 
+                      ? 'bg-stone-200 text-stone-400 cursor-not-allowed' 
+                      : 'bg-maroon-800 text-gold-200 hover:bg-maroon-900'
+                  }`}
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Previous</span>
+                </button>
+                
+                <span className="text-sm font-semibold text-stone-700">
+                  Page {currentPage} of {totalPages}
+                </span>
+                
+                <button 
+                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))} 
+                  disabled={currentPage === totalPages}
+                  className={`flex items-center space-x-1 px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all ${
+                    currentPage === totalPages 
+                      ? 'bg-stone-200 text-stone-400 cursor-not-allowed' 
+                      : 'bg-maroon-800 text-gold-200 hover:bg-maroon-900'
+                  }`}
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            )}
           </>
         ) : (
-          /* Empty State - STRICTLY NO DUMMY DATA */
+          /* Empty State */
           <div className="bg-white rounded-3xl p-12 text-center border border-gold-200 max-w-lg mx-auto shadow-sm my-8">
             <div className="w-16 h-16 rounded-full bg-gold-100 text-maroon-800 flex items-center justify-center mx-auto mb-4">
               <Search className="w-8 h-8 text-gold-600" />
@@ -218,4 +281,3 @@ export default function PackagesPage() {
     </div>
   );
 }
-

@@ -99,7 +99,7 @@ export default function HomePage() {
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat transform scale-105 transition-transform duration-1000"
           style={{
-            backgroundImage: `url('/images/assi-ghat-ganga-aarti.jpg')`
+            backgroundImage: `url('/images/homebg.jpg')`
           }}
         />
         {/* Multi-layer Gradient Overlay */}

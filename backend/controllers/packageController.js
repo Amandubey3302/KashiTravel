@@ -16,9 +16,10 @@ const slugify = (text) => {
 // @access  Public
 exports.getPackages = async (req, res, next) => {
   try {
-    const { featured, category, type, search, sort } = req.query;
+    const { featured, category, type, search, sort, page = 1, limit = 9 } = req.query;
     const filter = {};
 
+    // --- Tera Purana Filter Logic ---
     if (featured !== undefined) {
       filter.featured = featured === 'true';
     }
@@ -39,9 +40,17 @@ exports.getPackages = async (req, res, next) => {
       ];
     }
 
+    // --- Pagination Logic (Naya) ---
+    const pageNum = parseInt(page, 10);
+    const limitNum = parseInt(limit, 10);
+    const skip = (pageNum - 1) * limitNum;
+
+    // Total count nikaalo (filter ke hisab se, taaki pata chale total kitne pages honge)
+    const totalPackages = await Package.countDocuments(filter);
+
+    // --- Tera Purana Sorting Logic ---
     let query = Package.find(filter);
 
-    // Sorting
     if (sort === 'price-asc') {
       query = query.sort({ price: 1 });
     } else if (sort === 'price-desc') {
@@ -52,13 +61,19 @@ exports.getPackages = async (req, res, next) => {
       query = query.sort({ createdAt: -1 });
     }
 
-    const packages = await query;
+    // --- Data Fetch with Skip & Limit (Naya) ---
+    const packages = await query.skip(skip).limit(limitNum);
 
+    // --- Response (Updated) ---
     res.status(200).json({
       success: true,
       count: packages.length,
+      totalPackages: totalPackages,
+      currentPage: pageNum,
+      totalPages: Math.ceil(totalPackages / limitNum),
       packages
     });
+
   } catch (error) {
     next(error);
   }

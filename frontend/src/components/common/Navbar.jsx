@@ -60,9 +60,9 @@ export default function Navbar() {
           <div className="flex items-center justify-between">
             {/* Brand Logo (Updated to Image) */}
             <Link to="/" className="flex items-center space-x-3 group">
-              <div className="w-11 h-11 rounded-full overflow-hidden shadow-md border-2 border-gold-400 group-hover:scale-105 transition-transform duration-300 bg-white shrink-0">
+              <div className="w-15 h-12 rounded-full overflow-hidden shadow-md border-2 border-gold-400 group-hover:scale-105 transition-transform duration-300 bg-white shrink-0">
                 <img 
-                  src="/images/kashiLogo.png" 
+                  src="/images/kashilogo4.png" 
                   alt="Make You Kashi Trip Logo" 
                   className="w-full h-full object-cover"
                   onError={(e) => {

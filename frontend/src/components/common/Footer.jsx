@@ -27,7 +27,7 @@ export default function Footer() {
               {/* Wahi Logo Code Jo Tune Bola */}
               <div className="w-11 h-11 rounded-full overflow-hidden shadow-md border-2 border-gold-400 group-hover:scale-105 transition-transform duration-300 bg-white shrink-0">
                 <img 
-                  src="/images/kashiLogo.png" 
+                  src="/images/kashilogo4.png" 
                   alt="Make You Kashi Trip Logo" 
                   className="w-full h-full object-cover"
                   onError={(e) => {

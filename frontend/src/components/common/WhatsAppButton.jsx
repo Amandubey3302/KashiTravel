@@ -3,7 +3,7 @@ import { X, Sparkles } from 'lucide-react';
 
 export default function WhatsAppButton() {
   const [showTooltip, setShowTooltip] = useState(false);
-  const whatsappUrl = 'https://wa.me/63911 23302?text=Namaste%20Make%20You%20Kashi%20Trip,%20I%20want%20to%20inquire%20about%20a%20tour%20package.';
+  const whatsappUrl = 'https://wa.me/6391123302?text=Namaste%20Make%20You%20Kashi%20Trip,%20I%20want%20to%20inquire%20about%20a%20tour%20package.';
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex items-center space-x-3 pointer-events-auto">
