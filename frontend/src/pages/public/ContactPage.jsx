@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Phone, Mail, MapPin, Send, CheckCircle2, Sparkles, Clock, MessageSquare, User } from 'lucide-react';
+import { Phone, Mail, MapPin, Send, CheckCircle2, Sparkles, MessageSquare, User } from 'lucide-react';
 import client from '../../api/client';
 
 export default function ContactPage() {
@@ -108,7 +108,7 @@ export default function ContactPage() {
                   <div>
                     <h5 className="font-bold text-maroon-950">Address in Kashi</h5>
                     <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
-                      Dashashwamedh Main Road, Near Shri Kashi Vishwanath Corridor Gate No. 4, Varanasi, Uttar Pradesh - 221001
+                      Ravidrapuri near smile dental, Varanasi, 221010, Uttar Pradesh
                     </p>
                   </div>
                 </div>
@@ -120,11 +120,8 @@ export default function ContactPage() {
                   <div>
                     <h5 className="font-bold text-maroon-950">24/7 Pilgrim Helplines</h5>
                     <p className="text-xs text-stone-600 mt-0.5">
-                      <a href="tel:+63911 23302" className="text-maroon-800 font-semibold hover:underline block">
+                      <a href="tel:+916391123302" className="text-maroon-800 font-semibold hover:underline block">
                         +91 63911 23302
-                      </a>
-                      <a href="tel:+9163911 23302" className="text-maroon-800 font-semibold hover:underline block">
-                        +91 94500 22026
                       </a>
                     </p>
                   </div>
@@ -144,17 +141,6 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start space-x-4">
-                  <div className="w-10 h-10 rounded-xl bg-gold-100 text-maroon-800 flex items-center justify-center shrink-0 border border-gold-300">
-                    <Clock className="w-5 h-5 text-saffron-600" />
-                  </div>
-                  <div>
-                    <h5 className="font-bold text-maroon-950">Operating Hours</h5>
-                    <p className="text-xs text-stone-600 mt-0.5">
-                      Temple Desk Open: 04:30 AM to 11:00 PM (Daily)
-                    </p>
-                  </div>
-                </div>
               </div>
             </div>
 
