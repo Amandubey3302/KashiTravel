@@ -14,8 +14,6 @@ import {
   Flame,
   Sunrise,
   HeartHandshake,
-  Star,
-  Quote
 } from 'lucide-react';
 import client from '../../api/client';
 import PackageCard from '../../components/common/PackageCard';
@@ -24,7 +22,6 @@ import InquiryModal from '../../components/common/InquiryModal';
 
 export default function HomePage() {
   const [featuredPackages, setFeaturedPackages] = useState([]);
-  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchDestination, setSearchDestination] = useState('');
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
@@ -33,17 +30,10 @@ export default function HomePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true);
-        const [pkgRes, revRes] = await Promise.all([
-          client.get('/packages?featured=true').catch(() => ({ data: { packages: [] } })),
-          client.get('/reviews?limit=3').catch(() => ({ data: { reviews: [] } }))
-        ]);
+        const pkgRes = await client.get('/packages?featured=true');
 
-        if (pkgRes.data && pkgRes.data.packages) {
+        if (pkgRes.data && Array.isArray(pkgRes.data.packages)) {
           setFeaturedPackages(pkgRes.data.packages);
-        }
-        if (revRes.data && revRes.data.reviews) {
-          setReviews(revRes.data.reviews);
         }
       } catch (err) {
         console.error('Failed to fetch home data:', err);
@@ -86,7 +76,7 @@ export default function HomePage() {
     {
       title: 'Ayodhya Shri Ram Janmabhoomi Darshan',
       description: 'Experience divine tranquility at the newly consecrated grand temple of Maryada Purushottam Shri Ram Lalla.',
-      image: '/images/ayodhya-ram-mandir.jpg',
+      image: '/images/ayodhya-ram-mandir-optimized.jpg',
       tag: 'Ramayana Circuit'
     }
   ];
@@ -99,7 +89,7 @@ export default function HomePage() {
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat transform scale-105 transition-transform duration-1000"
           style={{
-            backgroundImage: `url('/images/homebg.jpg')`
+            backgroundImage: `url('/images/homebg-optimized.jpg')`
           }}
         />
         {/* Multi-layer Gradient Overlay */}
@@ -245,6 +235,8 @@ export default function HomePage() {
                   <img
                     src={exp.image}
                     alt={`${exp.title} - ${exp.tag}`}
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       e.currentTarget.src = '/images/assi-ghat-ganga-aarti.jpg';
                     }}
@@ -353,6 +345,8 @@ export default function HomePage() {
               <img
                 src="/images/varanasi.jpg"
                 alt="Ganga Aarti and Sacred Ghats in Varanasi"
+                loading="lazy"
+                decoding="async"
                 onError={(e) => {
                   e.currentTarget.src = '/images/assi-ghat-ganga-aarti.jpg';
                 }}

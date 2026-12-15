@@ -8,11 +8,15 @@ export const LOCAL_IMAGES = {
   varanasi: '/images/varanasi.jpg',
   vishwanathTemple: '/images/vishwanath-temple.jpg',
   manikarnikaGhat: '/images/manikarnikaghat.jpg',
-  ayodhyaRamMandir: '/images/ayodhya-ram-mandir.jpg',
+  ayodhyaRamMandir: '/images/ayodhya-ram-mandir-optimized.jpg',
   ujjain: '/images/ujjain.jpg',
   vindhyachal: '/images/vindhyachal.jpg',
   vrindavan: '/images/vrindavan.webp',
   general: '/images/images.jpg'
+};
+
+const OPTIMIZED_LOCAL_IMAGE_PATHS = {
+  '/images/ayodhya-ram-mandir.jpg': '/images/ayodhya-ram-mandir-optimized.jpg'
 };
 
 /**
@@ -30,7 +34,8 @@ export const getPackageImage = (pkg, index = 0) => {
     if (img && typeof img === 'string') {
       // If already a local image path
       if (img.startsWith('/images/') || img.startsWith('images/')) {
-        return img.startsWith('/') ? img : `/${img}`;
+        const normalizedPath = img.startsWith('/') ? img : `/${img}`;
+        return OPTIMIZED_LOCAL_IMAGE_PATHS[normalizedPath] || normalizedPath;
       }
     }
   }
