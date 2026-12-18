@@ -83,6 +83,10 @@ npm run dev
 
 ---
 
+### Package detail metadata in production builds
+
+Set PACKAGE_SEO_API_URL to the public catalog API base, including /api, before running npm run build in frontend. Vite writes HTML with each package’s title, canonical, sharing tags, and breadcrumb markup so they are visible before JavaScript runs. Use the same catalog as the frontend and rebuild after catalog changes. Without this setting, detail pages resolve their metadata from the live API in the browser.
+
 ## 🔐 Admin Access & Credentials
 
 The admin portal is **hidden from the public website navigation** and can only be accessed by manually typing the URL:

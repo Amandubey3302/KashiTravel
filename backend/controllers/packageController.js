@@ -49,13 +49,13 @@ exports.getPackages = async (req, res, next) => {
     let query = Package.find(filter);
 
     if (sort === 'price-asc') {
-      query = query.sort({ price: 1 });
+      query = query.sort({ price: 1, _id: 1 });
     } else if (sort === 'price-desc') {
-      query = query.sort({ price: -1 });
+      query = query.sort({ price: -1, _id: -1 });
     } else if (sort === 'featured') {
-      query = query.sort({ featured: -1, createdAt: -1 });
+      query = query.sort({ featured: -1, createdAt: -1, _id: -1 });
     } else {
-      query = query.sort({ createdAt: -1 });
+      query = query.sort({ createdAt: -1, _id: -1 });
     }
 
     // Count and page data are independent, so fetch them concurrently.

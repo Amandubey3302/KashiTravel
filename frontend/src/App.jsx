@@ -5,6 +5,7 @@ import Footer from './components/common/Footer';
 import SmoothScroll from './components/common/SmoothScroll';
 import WhatsAppButton from './components/common/WhatsAppButton';
 import LoadingSpinner from './components/common/LoadingSpinner';
+import PageSeo from './components/common/PageSeo';
 
 // Public Pages
 import HomePage from './pages/public/HomePage';
@@ -12,6 +13,8 @@ const PackagesPage = lazy(() => import('./pages/public/PackagesPage'));
 const PackageDetailPage = lazy(() => import('./pages/public/PackageDetailPage'));
 const ExperiencesPage = lazy(() => import('./pages/public/ExperiencesPage'));
 const GuidePage = lazy(() => import('./pages/public/GuidePage'));
+const BlogPage = lazy(() => import('./pages/public/BlogPage'));
+const BlogPostPage = lazy(() => import('./pages/public/BlogPostPage'));
 const AboutPage = lazy(() => import('./pages/public/AboutPage'));
 const ContactPage = lazy(() => import('./pages/public/ContactPage'));
 
@@ -31,11 +34,11 @@ function PublicLayout() {
   return (
     <div className="flex flex-col min-h-screen relative">
       <Navbar />
-      <div className="flex-1">
+      <main className="flex-1">
         <Suspense fallback={<LoadingSpinner text="Loading page..." />}>
           <Outlet />
         </Suspense>
-      </div>
+      </main>
       <Footer />
     </div>
   );
@@ -65,6 +68,7 @@ function NotFoundPage() {
 export default function App() {
   return (
     <SmoothScroll>
+      <PageSeo />
       {/* Global WhatsApp button visible across ALL pages (Public & Admin) */}
       <WhatsAppButton />
 
@@ -77,6 +81,8 @@ export default function App() {
             <Route path="/packages/:slug" element={<PackageDetailPage />} />
             <Route path="/experiences" element={<ExperiencesPage />} />
             <Route path="/guide" element={<GuidePage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="*" element={<NotFoundPage />} />

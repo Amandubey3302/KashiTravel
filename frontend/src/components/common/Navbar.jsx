@@ -25,6 +25,7 @@ export default function Navbar() {
     { name: 'Yatra Packages', path: '/packages' },
     { name: 'Sacred Experiences', path: '/experiences' },
     { name: 'Darshan Guide', path: '/guide' },
+    { name: 'Blog', path: '/blog' },
     { name: 'About Us', path: '/about' },
     { name: 'Contact', path: '/contact' },
   ];
@@ -62,8 +63,10 @@ export default function Navbar() {
             <Link to="/" className="flex items-center space-x-3 group">
               <div className="w-15 h-12 rounded-full overflow-hidden shadow-md border-2 border-gold-400 group-hover:scale-105 transition-transform duration-300 bg-white shrink-0">
                 <img 
-                  src="/images/kashilogo4-optimized.png" 
+                  src="/images/kashilogo4-96.webp" 
                   alt="Make You Kashi Trip Logo" 
+                  width="96"
+                  height="96"
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     // Agar image load na ho toh fallback text dikhaye

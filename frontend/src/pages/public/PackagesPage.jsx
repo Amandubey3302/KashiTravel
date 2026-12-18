@@ -1,9 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Filter, Sparkles, SlidersHorizontal, RefreshCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import client from '../../api/client';
 import PackageCard from '../../components/common/PackageCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import { getPackagePage } from '../../seo';
+
+const categories = [
+  'All',
+  'Kashi Special',
+  'Ramayana Circuit',
+  'Shaktipeeth Yatra',
+  'Jyotirlinga Darshan',
+  'Heritage & Culture',
+  'Weekend Spiritual',
+  'Rituals & Pind Daan'
+];
+const pageSize = 9;
+const paginationClass = 'flex items-center space-x-1 px-5 py-2.5 rounded-xl font-bold text-sm shadow-md bg-maroon-800 text-gold-200 hover:bg-maroon-900';
 
 export default function PackagesPage() {
   const [packages, setPackages] = useState([]);
@@ -11,94 +25,80 @@ export default function PackagesPage() {
   const [error, setError] = useState('');
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialSearch = searchParams.get('search') || '';
-
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [selectedSort, setSelectedSort] = useState('default');
-
-  // --- PAGINATION STATES ---
-  const [currentPage, setCurrentPage] = useState(1);
+  const search = searchParams.get('search')?.trim() ?? '';
+  const selectedCategory = searchParams.get('category') || 'All';
+  const selectedSort = searchParams.get('sort') || 'default';
+  const currentPage = getPackagePage(searchParams);
   const [totalPages, setTotalPages] = useState(1);
-  const limit = 9; // Ek page pe 9 packages (3x3 grid)
+  const [retryCount, setRetryCount] = useState(0);
+  const hasFilters = Boolean(search || selectedCategory !== 'All' || selectedSort !== 'default');
 
-  const categories = [
-    'All',
-    'Kashi Special',
-    'Ramayana Circuit',
-    'Shaktipeeth Yatra',
-    'Jyotirlinga Darshan',
-    'Heritage & Culture',
-    'Weekend Spiritual',
-    'Rituals & Pind Daan'
-  ];
-
-  const fetchPackages = async () => {
-    try {
-      setLoading(true);
-      setError('');
-
-      // Backend ko page aur limit bhejo
-      const params = { page: currentPage, limit: limit };
-      
-      if (selectedCategory && selectedCategory !== 'All') {
-        params.category = selectedCategory;
-      }
-      if (searchQuery.trim()) {
-        params.search = searchQuery.trim();
-      }
-      if (selectedSort && selectedSort !== 'default') {
-        params.sort = selectedSort;
-      }
-
-      const res = await client.get('/packages', { params });
-      
-      if (res.data && res.data.packages) {
-        setPackages(res.data.packages);
-        setTotalPages(res.data.totalPages || 1); // Total pages set karo
-      } else {
-        setPackages([]);
-        setTotalPages(1);
-      }
-    } catch (err) {
-      console.error('Failed to load packages:', err);
-      setError('Unable to load packages from the database. Please ensure the backend server is running.');
-      setPackages([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Jab bhi page, category ya sort change hoga, fetch chalega
   useEffect(() => {
+    const controller = new AbortController();
+    const params = { page: currentPage, limit: pageSize };
+    if (selectedCategory !== 'All') params.category = selectedCategory;
+    if (selectedSort !== 'default') params.sort = selectedSort;
+    if (search) params.search = search;
+
+    setLoading(true);
+    setError('');
+
+    async function fetchPackages() {
+      try {
+        const { data } = await client.get('/packages', { params, signal: controller.signal });
+        if (controller.signal.aborted) return;
+
+        const lastPage = data.totalPages || 1;
+        if (currentPage > lastPage) {
+          setSearchParams((previous) => {
+            const next = new URLSearchParams(previous);
+            next.delete('page');
+            return next;
+          }, { replace: true });
+          return;
+        }
+
+        setPackages(data.packages ?? []);
+        setTotalPages(lastPage);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error('Failed to load packages:', error);
+        setError('Unable to load yatra packages. Please try again.');
+        setPackages([]);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
     fetchPackages();
-  }, [selectedCategory, selectedSort, currentPage]);
+    return () => controller.abort();
+  }, [currentPage, search, selectedCategory, selectedSort, retryCount, setSearchParams]);
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    setCurrentPage(1); // Search karne pe wapas page 1 pe jao
-    fetchPackages();
-  };
+  function setFilter(key, value) {
+    const next = new URLSearchParams(searchParams);
+    next.delete('page');
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next);
+  }
 
-  // Category change hone pe page reset karo
-  const handleCategorySelect = (cat) => {
-    setSelectedCategory(cat);
-    setCurrentPage(1); 
-  };
+  function handleSearchSubmit(event) {
+    event.preventDefault();
+    const value = new FormData(event.currentTarget).get('search').trim();
+    setFilter('search', value);
+  }
 
-  // Sort change hone pe page reset karo
-  const handleSortChange = (e) => {
-    setSelectedSort(e.target.value);
-    setCurrentPage(1);
-  };
+  function pageHref(page) {
+    const params = new URLSearchParams(searchParams);
+    if (page === 1) params.delete('page');
+    else params.set('page', String(page));
+    const query = params.toString();
+    return query ? '/packages?' + query : '/packages';
+  }
 
-  const handleResetFilters = () => {
-    setSearchQuery('');
-    setSelectedCategory('All');
-    setSelectedSort('default');
-    setCurrentPage(1); // Reset pe page 1
+  function handleResetFilters() {
     setSearchParams({});
-  };
+  }
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] py-12">
@@ -113,10 +113,10 @@ export default function PackagesPage() {
               <span>Divine Itineraries</span>
             </div>
             <h1 className="font-playfair font-bold text-3xl sm:text-5xl text-white tracking-tight">
-              Sacred Yatra Packages
+              Kashi Trip Package Options for Varanasi, Ayodhya &amp; Prayagraj
             </h1>
             <p className="text-stone-300 text-sm sm:text-base mt-3 leading-relaxed">
-              Explore authentic spiritual pilgrimages covering Kashi, Ayodhya, Prayagraj, Vindhyachal, Chitrakoot, Ujjain, and holy Jyotirlingas with complete peace of mind.
+              Browse Kashi yatra packages and Varanasi tour packages, including journeys to Ayodhya and Prayagraj. Compare each available itinerary by route, duration, listed inclusions and price, then review the day-by-day plan and booking request details.
             </p>
           </div>
         </div>
@@ -127,12 +127,13 @@ export default function PackagesPage() {
         <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gold-200 space-y-4">
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
             {/* Search Input */}
-            <form onSubmit={handleSearchSubmit} className="relative flex-1 w-full">
+            <form key={search} onSubmit={handleSearchSubmit} className="relative flex-1 w-full">
               <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-3.5" />
               <input
                 type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                name="search"
+                aria-label="Search pilgrimage packages"
+                defaultValue={search}
                 placeholder="Search by package name, shrine, or destination..."
                 className="w-full pl-10 pr-24 py-2.5 text-sm border border-stone-300 rounded-xl focus:outline-none focus:border-gold-500 focus:ring-1 focus:ring-gold-500"
               />
@@ -149,7 +150,8 @@ export default function PackagesPage() {
               <SlidersHorizontal className="w-4 h-4 text-stone-500 shrink-0" />
               <select
                 value={selectedSort}
-                onChange={handleSortChange}
+                aria-label="Sort pilgrimage packages"
+                onChange={(event) => setFilter('sort', event.target.value === 'default' ? '' : event.target.value)}
                 className="w-full md:w-auto text-sm border border-stone-300 rounded-xl px-3 py-2.5 bg-white text-stone-700 focus:outline-none focus:border-gold-500"
               >
                 <option value="default">Sort by: Default</option>
@@ -168,7 +170,8 @@ export default function PackagesPage() {
             {categories.map((cat) => (
               <button
                 key={cat}
-                onClick={() => handleCategorySelect(cat)}
+                aria-pressed={selectedCategory === cat}
+                onClick={() => setFilter('category', cat === 'All' ? '' : cat)}
                 className={`text-xs px-3.5 py-1.5 rounded-full font-medium whitespace-nowrap transition-all ${
                   selectedCategory === cat
                     ? 'bg-maroon-800 text-gold-200 font-semibold shadow-xs'
@@ -185,12 +188,12 @@ export default function PackagesPage() {
       {/* Main Packages Grid or Empty State */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {loading ? (
-          <LoadingSpinner text="Fetching verified Yatra packages from database..." />
+          <LoadingSpinner text="Loading yatra packages..." />
         ) : error ? (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center max-w-lg mx-auto">
             <p className="text-red-700 font-medium mb-3">{error}</p>
             <button
-              onClick={fetchPackages}
+              onClick={() => setRetryCount((count) => count + 1)}
               className="inline-flex items-center space-x-2 bg-maroon-700 text-white px-4 py-2 rounded-lg text-xs font-semibold"
             >
               <RefreshCcw className="w-3.5 h-3.5" />
@@ -204,7 +207,7 @@ export default function PackagesPage() {
                 Showing <span className="font-bold text-maroon-900">{packages.length}</span> pilgrimage itineraries
                 {totalPages > 1 && <span className="ml-1 text-stone-500">(Page {currentPage} of {totalPages})</span>}
               </p>
-              {(searchQuery || selectedCategory !== 'All' || selectedSort !== 'default') && (
+              {hasFilters && (
                 <button
                   onClick={handleResetFilters}
                   className="text-xs text-maroon-700 hover:underline font-semibold"
@@ -214,47 +217,31 @@ export default function PackagesPage() {
               )}
             </div>
 
+            <h2 className="sr-only">Available pilgrimage packages</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {packages.map((pkg) => (
                 <PackageCard key={pkg._id} pkg={pkg} />
               ))}
             </div>
 
-            {/* ========================================= */}
-            {/* PAGINATION BUTTONS (Naya Section) */}
-            {/* ========================================= */}
             {totalPages > 1 && (
-              <div className="flex justify-center items-center space-x-4 mt-12 mb-8">
-                <button 
-                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))} 
-                  disabled={currentPage === 1}
-                  className={`flex items-center space-x-1 px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all ${
-                    currentPage === 1 
-                      ? 'bg-stone-200 text-stone-400 cursor-not-allowed' 
-                      : 'bg-maroon-800 text-gold-200 hover:bg-maroon-900'
-                  }`}
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span>Previous</span>
-                </button>
-                
-                <span className="text-sm font-semibold text-stone-700">
+              <nav aria-label="Package pages" className="flex flex-wrap justify-center items-center gap-4 mt-12 mb-8">
+                {currentPage > 1 && (
+                  <Link to={pageHref(currentPage - 1)} className={paginationClass}>
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Previous</span>
+                  </Link>
+                )}
+                <span aria-current="page" className="text-sm font-semibold text-stone-700">
                   Page {currentPage} of {totalPages}
                 </span>
-                
-                <button 
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))} 
-                  disabled={currentPage === totalPages}
-                  className={`flex items-center space-x-1 px-5 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all ${
-                    currentPage === totalPages 
-                      ? 'bg-stone-200 text-stone-400 cursor-not-allowed' 
-                      : 'bg-maroon-800 text-gold-200 hover:bg-maroon-900'
-                  }`}
-                >
-                  <span>Next</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+                {currentPage < totalPages && (
+                  <Link to={pageHref(currentPage + 1)} className={paginationClass}>
+                    <span>Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </Link>
+                )}
+              </nav>
             )}
           </>
         ) : (
@@ -263,9 +250,9 @@ export default function PackagesPage() {
             <div className="w-16 h-16 rounded-full bg-gold-100 text-maroon-800 flex items-center justify-center mx-auto mb-4">
               <Search className="w-8 h-8 text-gold-600" />
             </div>
-            <h3 className="font-playfair font-bold text-2xl text-maroon-900 mb-2">
+            <h2 className="font-playfair font-bold text-2xl text-maroon-900 mb-2">
               No Packages Found
-            </h3>
+            </h2>
             <p className="text-stone-600 text-sm mb-6 leading-relaxed">
               We couldn't find any packages matching your selected filters. Try searching for a different destination or clear your filter criteria.
             </p>

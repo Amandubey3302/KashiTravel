@@ -1,43 +1,44 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Sparkles, Compass, Flame, Sunrise, HeartHandshake, Eye, ArrowRight } from 'lucide-react';
+import { getResponsiveImageSrcSet } from '../../utils/imageHelper';
 
 export default function ExperiencesPage() {
   const experiences = [
     {
-      title: 'Dashashwamedh Maha Ganga Aarti',
-      tagline: 'The Grand Cosmic Invocation of Mother Ganga',
-      image: '/images/assi-ghat-ganga-aarti.jpg',
-      description: 'Every evening at dusk, young Vedic priests in saffron robes perform a rhythmic ritual with multi-tiered brass lamps weighing several kilograms. The synchrony of conch shells (shankha), bells, brass lamps, and devotional chants creates an electric aura that echoes across the dark waters of Mother Ganga.',
-      highlights: ['VIP private boat vantage point away from the crowded stairs', 'Floating deepdaan (flower lamps) offered to Ganga', 'Explanations by our resident Vedic scholar on the mantras']
+      title: 'Dashashwamedh Ganga Aarti',
+      tagline: 'An evening ritual on the Varanasi riverfront',
+      image: '/images/assi-ghat-ganga-aarti-480.webp',
+      description: 'The Ganga Aarti at Dashashwamedh Ghat is one of Varanasi’s best-known riverfront rituals. Visitors can experience the ceremony from the ghat or explore viewing options listed in a selected itinerary.',
+      highlights: ['Check current access and viewing arrangements before your visit', 'Review the package itinerary for any listed boat experience', 'Follow local guidance and be respectful during the ceremony']
     },
     {
-      title: 'Subah-e-Banaras Dawn Boat Odyssey',
-      tagline: 'When the Sun Blesses Lord Shiva’s Abode',
-      image: '/images/assi-ghat.jpg',
-      description: 'At 5:00 AM, the sacred city wakes to the resonance of morning Ragas, Shehnai music, and Surya Pranam at Assi Ghat. Cruising past 84 historic stone ghats built by Marathas, Rajputs, and Scindias as the golden sun rises over the eastern horizon is an awakening that devotees remember for lifetimes.',
-      highlights: ['Private hand-rowed wooden or electric bajra boat', 'Panoramic cruise covering Assi, Tulsi, Harishchandra, and Manikarnika', 'Authentic Banarasi morning breakfast of hot Kachori and Jalebi']
+      title: 'Sunrise Boat Ride on the Ganga',
+      tagline: 'See the riverfront from the water',
+      image: '/images/assi-ghat-800.webp',
+      description: 'A boat ride on the Ganga offers a different view of Varanasi’s ghats and daily riverfront life. Departure time, boat type and route depend on the arrangement available for your visit.',
+      highlights: ['Confirm departure point and timing before travel', 'Check whether a boat ride is included in your chosen package', 'Allow for local conditions and schedule changes']
     },
     {
-      title: 'Shri Kashi Vishwanath Jyotirlinga Darshan',
-      tagline: 'The Axis Mundi of Hindu Spiritual Geography',
-      image: '/images/vishwanath-temple.jpg',
-      description: 'As one of the twelve sacred Jyotirlingas, Kashi Vishwanath is the eternal abode of Lord Shiva. The newly expanded 50,000 sq. meter Vishwanath Dham corridor seamlessly connects the temple to the banks of Ganga, creating a grand pathway of red sandstone pillars, fountains, and spiritual halls.',
-      highlights: ['Sugam Darshan queue assistance without long waits', 'Personalized Rudrabhishek pooja inside the Garbhagriha', 'Visit to Mata Annapurna and Kotwal Kaal Bhairav']
+      title: 'Kashi Vishwanath Temple Darshan',
+      tagline: 'A central stop on many Kashi pilgrimages',
+      image: '/images/vishwanath-temple-480.webp',
+      description: 'Shri Kashi Vishwanath Temple is an important destination for visitors to Varanasi. Darshan procedures, entry arrangements and available services can change, so check current temple guidance before setting out.',
+      highlights: ['Check current temple notices and entry requirements', 'Review any darshan assistance stated in your package', 'Keep your visit plan flexible for local procedures']
     },
     {
       title: 'Sarnath Deer Park & Dhamek Stupa',
-      tagline: 'Where the Wheel of Dharma First Turned',
-      image: '/images/varanasi.jpg',
-      description: 'Just 10 km from Varanasi lies the serene deer park of Sarnath, where Gautama Buddha delivered his first discourse after attaining enlightenment. The colossal 5th-century Dhamek Stupa and the Ashoka Pillar with India’s National Emblem radiate ancient meditative peace.',
-      highlights: ['Guided tour of Dhamek Stupa and Mulagandha Kuti Vihara', 'Visit to the Sarnath Archeological Museum (Lion Capital of Ashoka)', 'Quiet meditation garden walk']
+      tagline: 'A historic Buddhist site near Varanasi',
+      image: '/images/varanasi-800.webp',
+      description: 'Sarnath is a historic Buddhist site associated with the Buddha’s first teaching. Visitors can explore the Dhamek Stupa and other local heritage sites; check current opening information before planning a visit.',
+      highlights: ['Check current opening information for sites and museum', 'Allow time for the heritage areas you plan to visit', 'Review whether Sarnath is included in your package itinerary']
     },
     {
       title: 'Manikarnika & Harishchandra Ghats',
-      tagline: 'The Gateway to Mukti (Spiritual Liberation)',
-      image: '/images/manikarnikaghat.jpg',
-      description: 'In Kashi, death is not feared—it is revered as the ultimate liberation (Mahamashan). According to the Puranas, Lord Shiva whispers the Taraka Mantra into the ears of all who transition here. Observing the eternal pyres from a boat brings a profound, humbling peace about the transient nature of life.',
-      highlights: ['Respectful boat observation with philosophical discourse', 'Historical context of King Harishchandra’s sacrifice', 'Profound spiritual contemplation on detachment']
+      tagline: 'Historic riverfront places in Varanasi',
+      image: '/images/manikarnikaghat-800.webp',
+      description: 'Manikarnika and Harishchandra are working cremation ghats with deep religious significance. Visitors should observe local customs, avoid intrusive photography and follow guidance from people at the site.',
+      highlights: ['Approach the area with sensitivity and respect', 'Follow local instructions and restrictions', 'Do not photograph people or ceremonies without permission']
     }
   ];
 
@@ -52,10 +53,10 @@ export default function ExperiencesPage() {
               <span>Sacred Living Traditions</span>
             </div>
             <h1 className="font-playfair font-bold text-3xl sm:text-5xl text-white tracking-tight">
-              Spiritual Experiences of Kashi
+              Varanasi Spiritual Experiences
             </h1>
             <p className="text-stone-300 text-sm sm:text-base mt-4 leading-relaxed">
-              Varanasi is not merely a geographic location; it is an energetic vortex where time bends, rituals endure unbroken for millennia, and the divine meets human consciousness.
+              Explore Kashi Vishwanath darshan, Ganga Aarti in Varanasi, a boat ride on the Ganga and a visit to Sarnath. Check current local guidance and each package itinerary for available arrangements.
             </p>
           </div>
         </div>
@@ -76,9 +77,15 @@ export default function ExperiencesPage() {
             }`}>
               <img
                 src={exp.image}
+                srcSet={getResponsiveImageSrcSet(exp.image)}
+                sizes="(min-width: 1024px) 42vw, 100vw"
                 alt={`${exp.title} - ${exp.tagline}`}
+                width="480"
+                height="360"
+                loading="lazy"
+                decoding="async"
                 onError={(e) => {
-                  e.currentTarget.src = '/images/assi-ghat-ganga-aarti.jpg';
+                  e.currentTarget.src = '/images/assi-ghat-ganga-aarti-480.webp';
                 }}
                 className="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-500"
               />
@@ -101,7 +108,7 @@ export default function ExperiencesPage() {
 
               <div className="pt-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
-                  What Make You Kashi Trip Arranges:
+                  What to Check Before You Go:
                 </h4>
                 <ul className="space-y-1.5 text-xs sm:text-sm text-stone-600">
                   {exp.highlights.map((h, i) => (
@@ -118,7 +125,7 @@ export default function ExperiencesPage() {
                   to="/packages"
                   className="inline-flex items-center space-x-2 bg-maroon-800 hover:bg-maroon-900 text-gold-200 px-5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-colors"
                 >
-                  <span>Explore Yatras with this Experience</span>
+                  <span>Browse packages with this experience</span>
                   <ArrowRight className="w-4 h-4 text-gold-400" />
                 </Link>
               </div>
