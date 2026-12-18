@@ -2,24 +2,67 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="google-site-verification" content="pVjlEs_2j9fEmHv5V-wyzTnJzYkJ88aNMWfGGqBnemE" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <script>
+      if (window.location.pathname === '/') {
+        const heroPreload = document.createElement('link');
+        heroPreload.rel = 'preload';
+        heroPreload.as = 'image';
+        heroPreload.href = '/images/homebg-1600.webp';
+        heroPreload.setAttribute('imagesrcset', '/images/homebg-800.webp 800w, /images/homebg-1600.webp 1600w');
+        heroPreload.setAttribute('imagesizes', '100vw');
+        heroPreload.fetchPriority = 'high';
+        document.head.appendChild(heroPreload);
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Make You Kashi Trip | Sacred Yatra & Kashi Vishwanath Pilgrimage</title>
-    <meta name="description" content="Experience sacred journeys to Kashi, Ayodhya, Prayagraj, and ancient Jyotirlingas with Make You Kashi Trip. VIP Darshan, authentic Vedic guides, and spiritual memories." />
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MRXKPBHX"></script>
+    <!-- page-seo -->
+    <!-- /page-seo -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
+      window.addEventListener('load', function () {
+        let started = false;
+        let timerId;
+
+        function loadTagManager() {
+          if (started) return;
+          started = true;
+          window.clearTimeout(timerId);
+          ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((eventName) => {
+            window.removeEventListener(eventName, loadTagManager);
+          });
+
+          const script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-MRXKPBHX';
+          document.head.appendChild(script);
+        }
+
+        ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((eventName) => {
+          window.addEventListener(eventName, loadTagManager, { once: true, passive: true });
+        });
+        timerId = window.setTimeout(loadTagManager, 8000);
+      }, { once: true });
     </script>
     
     <!-- Google Fonts: Playfair Display & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,700&display=swap" rel="stylesheet">
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    </noscript>
   </head>
   <body class="font-inter bg-[#FAF7F2] text-stone-800 antialiased selection:bg-gold-500 selection:text-maroon-900">
     <div id="root"></div>

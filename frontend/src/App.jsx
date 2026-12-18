@@ -1,38 +1,44 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import SmoothScroll from './components/common/SmoothScroll';
 import WhatsAppButton from './components/common/WhatsAppButton';
+import LoadingSpinner from './components/common/LoadingSpinner';
+import PageSeo from './components/common/PageSeo';
 
 // Public Pages
 import HomePage from './pages/public/HomePage';
-import PackagesPage from './pages/public/PackagesPage';
-import PackageDetailPage from './pages/public/PackageDetailPage';
-import ExperiencesPage from './pages/public/ExperiencesPage';
-import GuidePage from './pages/public/GuidePage';
-import AboutPage from './pages/public/AboutPage';
-import ContactPage from './pages/public/ContactPage';
+const PackagesPage = lazy(() => import('./pages/public/PackagesPage'));
+const PackageDetailPage = lazy(() => import('./pages/public/PackageDetailPage'));
+const ExperiencesPage = lazy(() => import('./pages/public/ExperiencesPage'));
+const GuidePage = lazy(() => import('./pages/public/GuidePage'));
+const BlogPage = lazy(() => import('./pages/public/BlogPage'));
+const BlogPostPage = lazy(() => import('./pages/public/BlogPostPage'));
+const AboutPage = lazy(() => import('./pages/public/AboutPage'));
+const ContactPage = lazy(() => import('./pages/public/ContactPage'));
 
 // Admin Pages
-import AdminLoginPage from './pages/admin/AdminLoginPage';
-import AdminLayout from './components/admin/AdminLayout';
+const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
+const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 import ProtectedRoute from './components/admin/ProtectedRoute';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminPackagesPage from './pages/admin/AdminPackagesPage';
-import AdminBookingsPage from './pages/admin/AdminBookingsPage';
-import AdminInquiriesPage from './pages/admin/AdminInquiriesPage';
-import AdminReviewsPage from './pages/admin/AdminReviewsPage';
-import AdminProfilePage from './pages/admin/AdminProfilePage';
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminPackagesPage = lazy(() => import('./pages/admin/AdminPackagesPage'));
+const AdminBookingsPage = lazy(() => import('./pages/admin/AdminBookingsPage'));
+const AdminInquiriesPage = lazy(() => import('./pages/admin/AdminInquiriesPage'));
+const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
+const AdminProfilePage = lazy(() => import('./pages/admin/AdminProfilePage'));
 
 // Public Layout with Navbar & Footer
 function PublicLayout() {
   return (
     <div className="flex flex-col min-h-screen relative">
       <Navbar />
-      <div className="flex-1">
-        <Outlet />
-      </div>
+      <main className="flex-1">
+        <Suspense fallback={<LoadingSpinner text="Loading page..." />}>
+          <Outlet />
+        </Suspense>
+      </main>
       <Footer />
     </div>
   );
@@ -62,43 +68,48 @@ function NotFoundPage() {
 export default function App() {
   return (
     <SmoothScroll>
+      <PageSeo />
       {/* Global WhatsApp button visible across ALL pages (Public & Admin) */}
       <WhatsAppButton />
 
-      <Routes>
-        {/* Public Website Routes */}
-        <Route element={<PublicLayout />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/packages" element={<PackagesPage />} />
-          <Route path="/packages/:slug" element={<PackageDetailPage />} />
-          <Route path="/experiences" element={<ExperiencesPage />} />
-          <Route path="/guide" element={<GuidePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
+      <Suspense fallback={<LoadingSpinner text="Loading page..." />}>
+        <Routes>
+          {/* Public Website Routes */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/packages" element={<PackagesPage />} />
+            <Route path="/packages/:slug" element={<PackageDetailPage />} />
+            <Route path="/experiences" element={<ExperiencesPage />} />
+            <Route path="/guide" element={<GuidePage />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
 
-        {/* Admin Login */}
-        <Route path="/admin/login" element={<AdminLoginPage />} />
+          {/* Admin Login */}
+          <Route path="/admin/login" element={<AdminLoginPage />} />
 
-        {/* Protected Admin Routes */}
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute>
-              <AdminLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route index element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="dashboard" element={<AdminDashboardPage />} />
-          <Route path="packages" element={<AdminPackagesPage />} />
-          <Route path="bookings" element={<AdminBookingsPage />} />
-          <Route path="inquiries" element={<AdminInquiriesPage />} />
-          <Route path="reviews" element={<AdminReviewsPage />} />
-          <Route path="profile" element={<AdminProfilePage />} />
-        </Route>
-      </Routes>
+          {/* Protected Admin Routes */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboardPage />} />
+            <Route path="packages" element={<AdminPackagesPage />} />
+            <Route path="bookings" element={<AdminBookingsPage />} />
+            <Route path="inquiries" element={<AdminInquiriesPage />} />
+            <Route path="reviews" element={<AdminReviewsPage />} />
+            <Route path="profile" element={<AdminProfilePage />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </SmoothScroll>
   );
 }

@@ -1,20 +1,20 @@
 import React from 'react';
-import { Clock, ShieldAlert, Sparkles, MapPin, Calendar, HeartHandshake, CheckCircle2 } from 'lucide-react';
+import { Clock, ShieldAlert, Sparkles, MapPin, Calendar, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function GuidePage() {
-  const aartiTimings = [
-    { name: 'Mangala Aarti', time: '3:00 AM - 4:00 AM', desc: 'The most sacred awakening aarti. Must be pre-booked 1-2 months in advance.' },
-    { name: 'Bhog Aarti (Mid-day)', time: '11:15 AM - 12:20 PM', desc: 'Sacred naivedyam offering to the Jyotirlinga.' },
-    { name: 'Sandhya Aarti (Dusk)', time: '7:00 PM - 8:15 PM', desc: 'Magnificent evening flower and sandalwood shringar.' },
-    { name: 'Shayan Aarti (Night)', time: '10:30 PM - 11:00 PM', desc: 'Concluding night aarti putting Mahadev to rest.' },
+  const visitChecks = [
+    { name: 'Temple timings', label: 'Check before travel', desc: 'Temple schedules may change. Confirm the latest timings through current official temple information.' },
+    { name: 'Darshan arrangements', label: 'Confirm availability', desc: 'Check the current entry and booking process, including whether any arrangement requires advance registration.' },
+    { name: 'Items and entry rules', label: 'Review current guidance', desc: 'Check the temple’s current rules for permitted items, dress and entry procedures before your visit.' },
+    { name: 'Aarti schedule', label: 'Verify for your date', desc: 'Confirm the aarti schedule for your travel date rather than relying on an old timetable.' },
   ];
 
   const mandatoryGuidelines = [
-    { title: 'Sparsh Darshan Dress Code', desc: 'For touching the Shiva Linga during Rudrabhishek or morning Sparsh Darshan, men must wear unstitched Dhoti (traditional pitambar/white) without leather belts, and women must wear traditional Saree or unstitched Salwar.' },
-    { title: 'Electronic Devices Prohibited', desc: 'Mobile phones, smartwatches, cameras, leather belts, and wallets are strictly prohibited inside the inner security cordon. Free secure lockers are available near Gate 4 and Vishwanath Corridor entry.' },
-    { title: 'Sugam Darshan VIP Pass', desc: 'Devotees wishing to avoid general waiting queues can book a Sugam Darshan pass (₹300 government fee per person), which our Yatra coordinators facilitate directly through the Shri Kashi Vishwanath Temple Trust portal.' },
-    { title: 'Order of Darshan', desc: 'Traditional Vedic protocol dictates visiting Shri Kaal Bhairav (the divine magistrate and Kotwal of Kashi) after taking Kashi Vishwanath darshan to receive authorization for your stay in holy Kashi.' }
+    { title: 'Confirm entry requirements', desc: 'Review the current official guidance for entry, darshan arrangements and any registration needed for your visit.' },
+    { title: 'Check permitted items', desc: 'Rules for belongings and security procedures can change. Check the latest temple instructions and plan what to carry accordingly.' },
+    { title: 'Ask about darshan assistance', desc: 'If a package mentions darshan assistance, confirm what it covers and whether any arrangements depend on availability or temple rules.' },
+    { title: 'Plan nearby visits separately', desc: 'If you also want to visit other temples or ghats, check their locations, opening information and access arrangements for your travel date.' }
   ];
 
   return (
@@ -28,10 +28,10 @@ export default function GuidePage() {
               <span>Devotee Hand-Book</span>
             </div>
             <h1 className="font-playfair font-bold text-3xl sm:text-5xl text-white tracking-tight">
-              Kashi Darshan & Pilgrimage Guide
+              Kashi Vishwanath Sugam Darshan Booking Guide
             </h1>
             <p className="text-stone-300 text-sm sm:text-base mt-3 leading-relaxed">
-              Essential temple timings, dress codes, Aarti schedules, and Vedic customs to make your pilgrimage smooth, sacred, and spiritually fruitful.
+              Planning Kashi Vishwanath Sugam Darshan booking? Check the temple’s current official booking guidance, timings and entry rules before you travel. A package enquiry is separate from a temple-entry reservation.
             </p>
           </div>
         </div>
@@ -41,10 +41,14 @@ export default function GuidePage() {
         {/* Visual Corridor Showcase */}
         <div className="rounded-3xl overflow-hidden shadow-lg border-2 border-gold-300 relative h-64 sm:h-80">
           <img
-            src="/images/vishwanath-temple.jpg"
+            src="/images/vishwanath-temple-480.webp"
             alt="Shri Kashi Vishwanath Temple Corridor and Darshan Pathway"
+            width="480"
+            height="360"
+            fetchPriority="high"
+            decoding="async"
             onError={(e) => {
-              e.currentTarget.src = '/images/assi-ghat-ganga-aarti.jpg';
+              e.currentTarget.src = '/images/assi-ghat-ganga-aarti-480.webp';
             }}
             className="w-full h-full object-cover"
           />
@@ -54,11 +58,29 @@ export default function GuidePage() {
                 Varanasi Dham Corridor
               </span>
               <p className="font-playfair text-2xl sm:text-3xl font-bold text-white mt-2">
-                Shri Kashi Vishwanath Sanctum Sanctorum Guidelines
+                Kashi Vishwanath Temple Visit Planning
               </p>
             </div>
           </div>
         </div>
+
+        <section className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gold-200">
+          <h2 className="font-playfair font-bold text-2xl text-maroon-900 mb-4">
+            Kashi Vishwanath Sugam Darshan Booking: What to Check
+          </h2>
+          <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
+            For Kashi Vishwanath Sugam Darshan booking, check the temple’s current official guidance for availability, timings and any required registration. These arrangements can change, so confirm details directly with the temple before travelling.
+          </p>
+          <p className="text-stone-600 text-sm sm:text-base leading-relaxed mt-3">
+            The 3-day Divine Kashi Darshan itinerary lists assistance with VIP Sugam Darshan. A Make You Kashi Trip booking request is for the travel package, not an official temple ticket or entry reservation; confirm the assistance and its availability for your dates.
+          </p>
+          <Link
+            to="/packages/divine-kashi-darshan-3d2n"
+            className="inline-block mt-4 text-sm font-semibold text-maroon-800 underline underline-offset-4"
+          >
+            View the Kashi Vishwanath tour package
+          </Link>
+        </section>
 
         {/* Shri Kashi Vishwanath Aarti Timings Table */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gold-200">
@@ -66,18 +88,18 @@ export default function GuidePage() {
             <Clock className="w-6 h-6 text-gold-600" />
             <div>
               <h2 className="font-playfair font-bold text-2xl text-maroon-900">
-                Kashi Vishwanath Temple Aarti Schedule
+                Kashi Vishwanath Darshan &amp; Aarti Planning
               </h2>
-              <p className="text-xs text-stone-500">Official timings subject to lunar phases & temple trust regulations.</p>
+              <p className="text-xs text-stone-500">Schedules and entry arrangements can change. Confirm current information through official temple channels.</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {aartiTimings.map((aarti, idx) => (
+            {visitChecks.map((aarti, idx) => (
               <div key={idx} className="bg-cream-100 p-5 rounded-2xl border border-gold-300/80 flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-bold text-gold-800 uppercase tracking-wider block">
-                    {aarti.time}
+                    {aarti.label}
                   </span>
                   <h4 className="font-playfair font-bold text-lg text-maroon-900 mt-1 mb-2">
                     {aarti.name}
@@ -95,7 +117,7 @@ export default function GuidePage() {
         <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gold-200">
           <h2 className="font-playfair font-bold text-2xl text-maroon-900 mb-6 pb-4 border-b border-gold-100 flex items-center space-x-2">
             <ShieldAlert className="w-6 h-6 text-saffron-600" />
-            <span>Important Pilgrimage Protocol & Rules</span>
+            <span>Before Your Temple Visit</span>
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -118,17 +140,17 @@ export default function GuidePage() {
           <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gold-200 space-y-4">
             <h3 className="font-playfair font-bold text-xl text-maroon-900 flex items-center space-x-2">
               <MapPin className="w-5 h-5 text-saffron-600" />
-              <span>How to Reach Varanasi</span>
+              <span>Plan Your Arrival in Varanasi</span>
             </h3>
             <ul className="space-y-3 text-xs sm:text-sm text-stone-700">
               <li>
-                <strong>By Air:</strong> Lal Bahadur Shastri International Airport (VNS) is located at Babatpur, 26 km from Varanasi city. Direct flights connect from Delhi, Mumbai, Bengaluru, Hyderabad, and Kolkata.
+                <strong>Arrival point:</strong> Check the pickup and drop locations on your selected package and share your arrival details when you send a booking request.
               </li>
               <li>
-                <strong>By Train:</strong> Varanasi Junction (VBS), Banaras Railway Station (BSBS), and Pt. Deen Dayal Upadhyaya Junction (DDU - 18 km) connect all corners of India via Vande Bharat, Rajdhani, and Superfast express trains.
+                <strong>Transfers:</strong> Review the listed inclusions to see whether transfers are included. Confirm the pickup point and timing for your travel date.
               </li>
               <li>
-                <strong>By Highway:</strong> Well connected via NH-19 (Golden Quadrilateral) and Purvanchal Expressway to Prayagraj, Lucknow, Ayodhya, and Patna.
+                <strong>Multi-city routes:</strong> For a journey that includes Ayodhya or Prayagraj, check the package itinerary for route order, travel days and stated transfers.
               </li>
             </ul>
           </div>
@@ -136,19 +158,28 @@ export default function GuidePage() {
           <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gold-200 space-y-4">
             <h3 className="font-playfair font-bold text-xl text-maroon-900 flex items-center space-x-2">
               <Calendar className="w-5 h-5 text-saffron-600" />
-              <span>Best Time to Visit</span>
+              <span>Choose Your Travel Dates</span>
             </h3>
             <ul className="space-y-3 text-xs sm:text-sm text-stone-700">
               <li>
-                <strong>October to March (Ideal Weather):</strong> Pleasant winter weather ranging between 12°C to 25°C. Perfect for sunrise boat rides, temple walks, and full-day excursions.
+                <strong>Check the schedule:</strong> Temple timings and local arrangements may vary by date. Verify current information before confirming travel.
               </li>
               <li>
-                <strong>Dev Deepawali (Kartik Purnima):</strong> 15 days after Diwali when all 84 ghats are illuminated with over 1 million earthen diyas. Advance bookings essential!
+                <strong>Festival dates:</strong> If you are travelling for a festival or special observance, check the confirmed dates, local advisories and package availability.
               </li>
               <li>
-                <strong>Mahashivratri & Shravan Maas:</strong> Peak spiritual fervor when Lord Shiva is worshipped with extraordinary devotion and special Ganga Jal abhishek.
+                <strong>Allow flexibility:</strong> Consider time for temple visits, local travel and any schedule changes when planning your itinerary.
               </li>
             </ul>
+          </div>
+
+          <div className="flex flex-wrap justify-center gap-4 lg:col-span-2">
+            <Link to="/packages" className="rounded-xl bg-maroon-800 px-6 py-3 text-sm font-semibold text-gold-200">
+              Compare Kashi and Varanasi tour packages
+            </Link>
+            <Link to="/contact" className="rounded-xl border border-maroon-800 px-6 py-3 text-sm font-semibold text-maroon-800">
+              Ask about darshan and pickup details
+            </Link>
           </div>
         </div>
       </div>

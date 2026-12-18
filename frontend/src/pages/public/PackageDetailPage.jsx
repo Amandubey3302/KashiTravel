@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   Clock,
@@ -21,13 +21,34 @@ import {
 } from 'lucide-react';
 import client from '../../api/client';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
-import { getPackageGalleryImages, FALLBACK_IMAGE } from '../../utils/imageHelper';
+import { getPackageGalleryImages, getPackageImageAlt, getResponsiveImageSrcSet, FALLBACK_IMAGE } from '../../utils/imageHelper';
+import PageSeo from '../../components/common/PageSeo';
+import { getPackageDetailSeo } from '../../seo';
+
+const missingPackageSeo = {
+  title: 'Yatra Package Not Found | Make You Kashi Trip',
+  description: 'This yatra package is unavailable. Browse the current pilgrimage packages and itineraries.',
+  robots: 'noindex, follow',
+};
+
+const unavailablePackageSeo = {
+  title: 'Yatra Package Temporarily Unavailable | Make You Kashi Trip',
+  description: 'The yatra itinerary could not be loaded. Please try again.',
+};
 
 export default function PackageDetailPage() {
   const { slug } = useParams();
-  const [pkg, setPkg] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  return <PackageDetails key={slug} slug={slug} />;
+}
+
+function PackageDetails({ slug }) {
+  const [result, setResult] = useState({ status: 'loading' });
+  const [retryCount, setRetryCount] = useState(0);
+  const { status, pkg } = result;
+  const images = useMemo(() => getPackageGalleryImages(pkg), [pkg]);
+  const seo = useMemo(() => (pkg
+    ? getPackageDetailSeo(pkg, images[0], getPackageImageAlt(images[0], pkg.name))
+    : undefined), [pkg, images]);
 
   // Selected Image
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -55,29 +76,28 @@ export default function PackageDetailPage() {
   const todayStr = new Date().toISOString().split('T')[0];
 
   useEffect(() => {
-    const fetchPackageDetail = async () => {
+    const controller = new AbortController();
+
+    async function fetchPackageDetail() {
       try {
-        setLoading(true);
-        setError('');
-        const res = await client.get(`/packages/${slug}`);
-        if (res.data && res.data.package) {
-          setPkg(res.data.package);
-        } else {
-          setError('Package not found');
-        }
-      } catch (err) {
-        console.error('Failed to fetch package:', err);
-        setError(err.response?.data?.message || 'Unable to load package details.');
-      } finally {
-        setLoading(false);
+        const { data } = await client.get('/packages/' + encodeURIComponent(slug), { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        setResult(data.package ? { status: 'ready', pkg: data.package } : { status: 'error' });
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setResult({ status: error.response?.status === 404 ? 'missing' : 'error' });
       }
-    };
+    }
 
     fetchPackageDetail();
-    window.scrollTo(0, 0);
-  }, [slug]);
+    return () => controller.abort();
+  }, [slug, retryCount]);
 
-  if (loading) {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  if (status === 'loading') {
     return (
       <div className="min-h-screen bg-[#FAF7F2] py-20">
         <LoadingSpinner text="Retrieving Sacred Itinerary Details..." />
@@ -85,16 +105,30 @@ export default function PackageDetailPage() {
     );
   }
 
-  if (error || !pkg) {
+  if (status !== 'ready') {
+    const isMissing = status === 'missing';
     return (
       <div className="min-h-screen bg-[#FAF7F2] py-20 px-4">
+        <PageSeo seo={isMissing ? missingPackageSeo : unavailablePackageSeo} />
         <div className="max-w-md mx-auto bg-white rounded-3xl p-8 text-center border border-red-200 shadow-sm">
-          <p className="text-red-700 font-bold font-playfair text-xl mb-3">
-            {error || 'Package Not Found'}
-          </p>
+          <h1 className="text-red-700 font-bold font-playfair text-xl mb-3">
+            {isMissing ? 'Yatra Package Not Found' : 'Unable to Load This Yatra'}
+          </h1>
           <p className="text-stone-500 text-sm mb-6">
-            The requested spiritual journey might have been moved or removed.
+            {isMissing ? 'This itinerary may have moved or been removed.' : 'Please try loading the itinerary again.'}
           </p>
+          {!isMissing && (
+            <button
+              type="button"
+              onClick={() => {
+                setResult({ status: 'loading' });
+                setRetryCount((count) => count + 1);
+              }}
+              className="block mx-auto mb-4 text-maroon-800 underline"
+            >
+              Try again
+            </button>
+          )}
           <Link
             to="/packages"
             className="inline-flex items-center space-x-2 bg-maroon-700 text-gold-200 px-6 py-2.5 rounded-xl text-sm font-semibold"
@@ -108,19 +142,24 @@ export default function PackageDetailPage() {
   }
 
   // Price calculations
-  const pricePerPerson = typeof pkg.price === 'number'
+  const priceValue = typeof pkg.price === 'number'
     ? pkg.price
-    : (pkg.price?.standard || pkg.price?.budget || 8499);
+    : (pkg.price?.standard ?? pkg.price?.budget);
+  const pricePerPerson = Number.isFinite(priceValue) ? priceValue : null;
+  const packageText = [pkg.name, pkg.slug, pkg.overview, pkg.tagline, ...(pkg.highlights ?? [])].join(' ').toLowerCase();
+  const categoryLabel = pkg.category?.toLowerCase().includes('pind daan') && !packageText.includes('pind daan')
+    ? pkg.category.replace(/\s*&\s*Pind Daan/i, '').trim() || pkg.type || 'Spiritual'
+    : pkg.category;
   const guestCount = Math.max(1, parseInt(bookingData.guests, 10) || 1);
-  const totalPrice = pricePerPerson * guestCount;
+  const totalPrice = pricePerPerson === null ? null : pricePerPerson * guestCount;
 
-  const formattedPricePerPerson = new Intl.NumberFormat('en-IN', {
+  const formattedPricePerPerson = pricePerPerson === null ? null : new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 0
   }).format(pricePerPerson);
 
-  const formattedTotalPrice = new Intl.NumberFormat('en-IN', {
+  const formattedTotalPrice = totalPrice === null ? null : new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 0
@@ -129,6 +168,10 @@ export default function PackageDetailPage() {
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
     setBookingError('');
+    if (pricePerPerson === null) {
+      setBookingError('Pricing is not available for this package right now. Please contact us for details.');
+      return;
+    }
     const errors = {};
 
     // Name validation
@@ -214,26 +257,33 @@ export default function PackageDetailPage() {
     }
   };
 
-  // Retrieve local gallery images based on package destinations & category
-  const images = getPackageGalleryImages(pkg);
+  const activeImage = images[activeImageIndex] || FALLBACK_IMAGE;
+  const packageRoute = pkg.destinations?.join(' – ') || pkg.name;
+  const packageDuration = pkg.duration?.trim();
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] py-8 sm:py-12">
+      <PageSeo seo={seo} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb Navigation */}
-        <div className="mb-6 flex items-center space-x-2 text-xs text-stone-500 font-medium">
-          <Link to="/" className="hover:text-maroon-800">Home</Link>
-          <span>/</span>
-          <Link to="/packages" className="hover:text-maroon-800">Yatra Packages</Link>
-          <span>/</span>
-          <span className="text-maroon-900 font-semibold truncate max-w-xs">{pkg.name}</span>
-        </div>
+        <nav aria-label="Breadcrumb" className="mb-6 text-xs text-stone-500 font-medium">
+          <ol className="flex items-center gap-2">
+            <li><Link to="/" className="hover:text-maroon-800">Home</Link></li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true">/</span>
+              <Link to="/packages" className="hover:text-maroon-800">Yatra Packages</Link>
+            </li>
+            <li aria-current="page" className="flex min-w-0 items-center gap-2 text-maroon-900 font-semibold">
+              <span aria-hidden="true">/</span>
+              <span className="truncate">{pkg.name}</span>
+            </li>
+          </ol>
+        </nav>
 
         {/* Title Header */}
         <div className="mb-8">
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <span className="bg-maroon-100 text-maroon-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-maroon-300">
-              {pkg.category}
+              {categoryLabel}
             </span>
             <span className="bg-gold-100 text-gold-900 text-xs font-semibold px-3 py-1 rounded-full border border-gold-300 flex items-center space-x-1">
               <Clock className="w-3.5 h-3.5 text-gold-700" />
@@ -247,8 +297,14 @@ export default function PackageDetailPage() {
           </div>
 
           <h1 className="font-playfair font-bold text-3xl sm:text-4xl lg:text-5xl text-maroon-950 tracking-tight leading-tight">
-            {pkg.name}
+            {seo?.heading ?? pkg.name}
           </h1>
+
+          {seo?.intro && (
+            <p className="text-stone-700 text-sm sm:text-base mt-3 leading-relaxed max-w-4xl">
+              {seo.intro}
+            </p>
+          )}
 
           {pkg.tagline && (
             <p className="text-stone-600 text-base sm:text-lg mt-2 font-light italic">
@@ -256,10 +312,19 @@ export default function PackageDetailPage() {
             </p>
           )}
 
+          {seo?.guideLink && (
+            <Link
+              to="/guide"
+              className="inline-block mt-3 text-sm font-semibold text-maroon-800 underline underline-offset-4"
+            >
+              Read the Kashi Vishwanath Sugam Darshan booking guide
+            </Link>
+          )}
+
           {/* Destinations Strip */}
           <div className="flex items-center space-x-2 text-sm text-gold-800 font-medium mt-3">
             <MapPin className="w-4 h-4 text-saffron-600 shrink-0" />
-            <span>Destinations Covered: <strong className="text-stone-800 font-semibold">{pkg.destinations.join(' • ')}</strong></span>
+            <span>Destinations Covered: <strong className="text-stone-800 font-semibold">{pkg.destinations?.join(' • ')}</strong></span>
           </div>
         </div>
 
@@ -267,8 +332,13 @@ export default function PackageDetailPage() {
         <div className="mb-12 space-y-3">
           <div className="h-72 sm:h-96 md:h-[480px] rounded-3xl overflow-hidden shadow-xl border-2 border-gold-300/60 relative">
             <img
-              src={images[activeImageIndex] || FALLBACK_IMAGE}
-              alt={`${pkg.name} - View ${activeImageIndex + 1}`}
+              src={activeImage}
+              srcSet={getResponsiveImageSrcSet(activeImage)}
+              sizes="100vw"
+              alt={getPackageImageAlt(activeImage, pkg.name)}
+              width="1200"
+              height="800"
+              fetchPriority="high"
               onError={(e) => {
                 e.currentTarget.src = FALLBACK_IMAGE;
               }}
@@ -281,7 +351,10 @@ export default function PackageDetailPage() {
             <div className="flex items-center gap-3 overflow-x-auto pb-2">
               {images.map((img, idx) => (
                 <button
-                  key={idx}
+                  key={img}
+                  type="button"
+                  aria-pressed={activeImageIndex === idx}
+                  aria-label={getPackageImageAlt(img, pkg.name) + ", photo " + (idx + 1)}
                   onClick={() => setActiveImageIndex(idx)}
                   className={`w-24 h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${
                     activeImageIndex === idx
@@ -291,7 +364,12 @@ export default function PackageDetailPage() {
                 >
                   <img
                     src={img}
-                    alt={`${pkg.name} thumbnail ${idx + 1}`}
+                    srcSet={getResponsiveImageSrcSet(img)}
+                    sizes="96px"
+                    alt=""
+                    width="160"
+                    height="120"
+                    loading="lazy"
                     onError={(e) => {
                       e.currentTarget.src = FALLBACK_IMAGE;
                     }}
@@ -313,20 +391,36 @@ export default function PackageDetailPage() {
                 <Sparkles className="w-5 h-5 text-gold-600" />
                 <span>Sacred Yatra Overview</span>
               </h2>
-              <p className="text-stone-700 leading-relaxed text-sm sm:text-base">
-                {pkg.overview || 'This sacred pilgrimage offers a deeply transformative spiritual encounter, taking you to sacred Ghats, ancient corridors, and living traditions blessed by Vedic rituals.'}
+              <p className="text-stone-600 text-sm sm:text-base mb-4">
+                Review the {packageDuration ? packageDuration + ' ' : ''}itinerary for {packageRoute}, including the day-by-day plan and listed inclusions. Check pickup details and the package price before sending a booking request.
               </p>
+              <p className="text-stone-700 leading-relaxed text-sm sm:text-base">
+                {pkg.overview || 'Review the destinations, itinerary and package details below before sending a booking request.'}
+              </p>
+
+              {seo?.faq && (
+                <div className="mt-5 border-t border-gold-100 pt-4">
+                  <h3 className="font-semibold text-maroon-900 mb-2">
+                    Is a Varanasi to Ayodhya one day tour package available?
+                  </h3>
+                  <p className="text-stone-600 text-sm leading-relaxed">{seo.faq}</p>
+                </div>
+              )}
 
               {/* Quick Specs Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-6 border-t border-gold-100 text-xs sm:text-sm">
-                <div className="bg-cream-100 p-3.5 rounded-xl border border-gold-200">
-                  <span className="text-stone-500 block text-[11px] uppercase font-semibold">Pickup & Drop</span>
-                  <span className="font-medium text-maroon-950 mt-0.5 block">{pkg.pickupDrop || 'Varanasi Babatpur Airport / Cantt Station'}</span>
-                </div>
-                <div className="bg-cream-100 p-3.5 rounded-xl border border-gold-200">
-                  <span className="text-stone-500 block text-[11px] uppercase font-semibold">Best Time To Travel</span>
-                  <span className="font-medium text-maroon-950 mt-0.5 block">{pkg.bestTimeToVisit || 'October to March'}</span>
-                </div>
+                {pkg.pickupDrop && (
+                  <div className="bg-cream-100 p-3.5 rounded-xl border border-gold-200">
+                    <span className="text-stone-500 block text-[11px] uppercase font-semibold">Pickup & Drop</span>
+                    <span className="font-medium text-maroon-950 mt-0.5 block">{pkg.pickupDrop}</span>
+                  </div>
+                )}
+                {pkg.bestTimeToVisit && (
+                  <div className="bg-cream-100 p-3.5 rounded-xl border border-gold-200">
+                    <span className="text-stone-500 block text-[11px] uppercase font-semibold">Best Time To Travel</span>
+                    <span className="font-medium text-maroon-950 mt-0.5 block">{pkg.bestTimeToVisit}</span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -350,13 +444,14 @@ export default function PackageDetailPage() {
             {/* Day-Wise Itinerary Accordion */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gold-200">
               <h2 className="font-playfair font-bold text-2xl text-maroon-900 mb-6 border-b border-gold-100 pb-3">
-                Day-by-Day Sacred Itinerary
+                Day-by-Day {packageDuration ? packageDuration + ' ' : ''}{packageRoute} Itinerary
               </h2>
 
               <div className="space-y-4">
                 {pkg.itinerary && pkg.itinerary.length > 0 ? (
                   pkg.itinerary.map((dayItem) => {
                     const isOpen = expandedDay === dayItem.day;
+                    const panelId = "itinerary-day-" + dayItem.day;
                     return (
                       <div
                         key={dayItem.day}
@@ -368,6 +463,8 @@ export default function PackageDetailPage() {
                       >
                         <button
                           type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
                           onClick={() => setExpandedDay(isOpen ? null : dayItem.day)}
                           className="w-full text-left p-4 sm:p-5 flex items-center justify-between"
                         >
@@ -386,31 +483,29 @@ export default function PackageDetailPage() {
                           )}
                         </button>
 
-                        {isOpen && (
-                          <div className="px-5 pb-5 pt-1 border-t border-gold-200/50 space-y-3">
-                            <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
-                              {dayItem.description}
-                            </p>
+                        <div id={panelId} hidden={!isOpen} className="px-5 pb-5 pt-1 border-t border-gold-200/50 space-y-3">
+                          <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
+                            {dayItem.description}
+                          </p>
 
-                            {dayItem.activities && dayItem.activities.length > 0 && (
-                              <div className="pt-2">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-gold-800 block mb-1.5">
-                                  Included Experiences:
-                                </span>
-                                <div className="flex flex-wrap gap-2">
-                                  {dayItem.activities.map((act, i) => (
-                                    <span
-                                      key={i}
-                                      className="text-xs bg-white border border-gold-300/80 text-stone-700 px-2.5 py-1 rounded-md"
-                                    >
-                                      ✓ {act}
-                                    </span>
-                                  ))}
-                                </div>
+                          {dayItem.activities && dayItem.activities.length > 0 && (
+                            <div className="pt-2">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-gold-800 block mb-1.5">
+                                Included Experiences:
+                              </span>
+                              <div className="flex flex-wrap gap-2">
+                                {dayItem.activities.map((act, i) => (
+                                  <span
+                                    key={i}
+                                    className="text-xs bg-white border border-gold-300/80 text-stone-700 px-2.5 py-1 rounded-md"
+                                  >
+                                    ✓ {act}
+                                  </span>
+                                ))}
                               </div>
-                            )}
-                          </div>
-                        )}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     );
                   })
@@ -471,23 +566,28 @@ export default function PackageDetailPage() {
 
               {/* Live Price Calculation Display */}
               <div className="bg-cream-100 p-4 rounded-2xl border border-gold-300 mb-6 space-y-2">
-                <div className="flex items-center justify-between text-xs text-stone-600">
-                  <span>Price per pilgrim:</span>
-                  <span className="font-semibold text-stone-900">{formattedPricePerPerson}</span>
-                </div>
-                <div className="flex items-center justify-between text-xs text-stone-600">
-                  <span>Number of pilgrims:</span>
-                  <span className="font-semibold text-stone-900">{guestCount}</span>
-                </div>
-                <div className="pt-2 border-t border-gold-300/80 flex items-baseline justify-between">
-                  <span className="font-playfair font-bold text-sm text-maroon-900">Total Yatra Amount:</span>
-                  <span className="font-playfair font-bold text-2xl text-maroon-900">
-                    {formattedTotalPrice}
-                  </span>
-                </div>
-                <p className="text-[10px] text-stone-500 italic text-right">
-                  Includes all taxes & transfers as per itinerary
-                </p>
+                {pricePerPerson === null ? (
+                  <p className="text-sm font-semibold text-maroon-900">
+                    Contact us for package pricing.
+                  </p>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between text-xs text-stone-600">
+                      <span>Price per pilgrim:</span>
+                      <span className="font-semibold text-stone-900">{formattedPricePerPerson}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-stone-600">
+                      <span>Number of pilgrims:</span>
+                      <span className="font-semibold text-stone-900">{guestCount}</span>
+                    </div>
+                    <div className="pt-2 border-t border-gold-300/80 flex items-baseline justify-between">
+                      <span className="font-playfair font-bold text-sm text-maroon-900">Total Yatra Amount:</span>
+                      <span className="font-playfair font-bold text-2xl text-maroon-900">
+                        {formattedTotalPrice}
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* The Booking Form */}
@@ -678,7 +778,7 @@ export default function PackageDetailPage() {
 
                 <button
                   type="submit"
-                  disabled={submittingBooking}
+                  disabled={submittingBooking || pricePerPerson === null}
                   className="w-full bg-gradient-to-r from-maroon-700 via-maroon-800 to-maroon-900 hover:from-maroon-800 hover:to-black text-gold-200 font-bold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center space-x-2 text-sm disabled:opacity-75 border border-gold-400/40"
                 >
                   {submittingBooking ? (
@@ -693,10 +793,9 @@ export default function PackageDetailPage() {
               </form>
 
               <div className="mt-4 pt-3 border-t border-stone-200 text-center">
-                <span className="text-[11px] text-stone-500 flex items-center justify-center space-x-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Zero cancellation fee up to 7 days before yatra</span>
-                </span>
+                <Link to="/contact" className="text-xs font-semibold text-maroon-800 underline underline-offset-2">
+                  Ask about inclusions and booking details
+                </Link>
               </div>
             </div>
           </div>

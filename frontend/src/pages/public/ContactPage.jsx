@@ -65,7 +65,7 @@ export default function ContactPage() {
       });
     } catch (err) {
       console.error('Inquiry error:', err);
-      setError(err.response?.data?.message || 'Unable to submit your message. Please call our 24/7 helpline.');
+      setError(err.response?.data?.message || 'Unable to submit your message. Please try again or call the listed number.');
     } finally {
       setSubmitting(false);
     }
@@ -79,13 +79,13 @@ export default function ContactPage() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center space-x-2 text-gold-400 text-xs font-semibold uppercase tracking-wider mb-2">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>We Are Here To Serve</span>
+              <span>Kashi Yatra Enquiries</span>
             </div>
             <h1 className="font-playfair font-bold text-3xl sm:text-5xl text-white tracking-tight">
-              Contact Our Kashi Yatra Desk
+              Kashi Yatra Enquiry &amp; Planning
             </h1>
             <p className="text-stone-300 text-sm sm:text-base mt-3 leading-relaxed">
-              Have questions regarding temple darshan timings, boat bookings, or custom family pilgrimage itineraries? Our local team is available around the clock.
+              Ask about Varanasi tour packages, Kashi Vishwanath darshan planning, Ganga Aarti experiences or a custom multi-destination itinerary.
             </p>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default function ContactPage() {
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gold-200 space-y-6">
               <h3 className="font-playfair font-bold text-2xl text-maroon-900 pb-3 border-b border-gold-100">
-                Pilgrimage Head Office
+                Contact Details
               </h3>
 
               <div className="space-y-4 text-sm text-stone-700">
@@ -118,7 +118,7 @@ export default function ContactPage() {
                     <Phone className="w-5 h-5 text-saffron-600" />
                   </div>
                   <div>
-                    <h5 className="font-bold text-maroon-950">24/7 Pilgrim Helplines</h5>
+                    <h5 className="font-bold text-maroon-950">Phone / WhatsApp</h5>
                     <p className="text-xs text-stone-600 mt-0.5">
                       <a href="tel:+916391123302" className="text-maroon-800 font-semibold hover:underline block">
                         +91 63911 23302
@@ -147,16 +147,20 @@ export default function ContactPage() {
             {/* Visual Pilgrim Desk Image */}
             <div className="rounded-3xl overflow-hidden shadow-md border border-gold-300 h-44 relative">
               <img
-                src="/images/assi-ghat-ganga-aarti.jpg"
+                src="/images/assi-ghat-ganga-aarti-480.webp"
                 alt="Dashashwamedh and Assi Ghat in Kashi"
+                width="480"
+                height="360"
+                loading="lazy"
+                decoding="async"
                 onError={(e) => {
-                  e.currentTarget.src = '/images/assi-ghat-ganga-aarti.jpg';
+                  e.currentTarget.src = '/images/assi-ghat-ganga-aarti-480.webp';
                 }}
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-maroon-950/80 via-transparent to-transparent flex items-end p-4">
                 <p className="text-xs font-semibold text-gold-200">
-                  Located near Gate 4, Shri Kashi Vishwanath Dham
+                  Varanasi, Uttar Pradesh
                 </p>
               </div>
             </div>
@@ -179,7 +183,7 @@ export default function ContactPage() {
                 Send Us a Sacred Inquiry
               </h3>
               <p className="text-xs sm:text-sm text-stone-600 mb-6">
-                Fill this form and our senior Yatra manager will get in touch with you promptly.
+                Share your travel dates, destinations, group size and preferences. Include any questions about darshan, rituals, pickup or package inclusions.
               </p>
 
               {success ? (

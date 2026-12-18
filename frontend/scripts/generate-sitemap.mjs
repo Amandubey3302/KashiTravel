@@ -13,6 +13,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { blogPosts } from '../src/data/blogPosts.js';
 
 const siteInput = process.env.SITE_URL;
 if (!siteInput) {
@@ -33,7 +34,8 @@ if (!['http:', 'https:'].includes(siteUrl.protocol) || siteUrl.username || siteU
 }
 const origin = siteUrl.origin;
 const apiBase = (process.env.API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
-const routes = ['/', '/packages', '/experiences', '/guide', '/about', '/contact'];
+const routes = ['/', '/packages', '/experiences', '/guide', '/blog', '/about', '/contact'];
+for (const post of blogPosts) routes.push(`/blog/${encodeURIComponent(post.slug)}`);
 const slugs = new Set();
 const pageLimit = 100;
 let page = 1;

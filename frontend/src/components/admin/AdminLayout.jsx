@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom';
+import LoadingSpinner from '../common/LoadingSpinner';
 import {
   LayoutDashboard,
   PackageCheck,
@@ -151,7 +152,9 @@ export default function AdminLayout() {
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col min-w-0 overflow-y-auto md:ml-64">
         <div className="p-4 sm:p-6 lg:p-8 flex-1">
-          <Outlet />
+          <Suspense fallback={<LoadingSpinner text="Loading admin page..." />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>

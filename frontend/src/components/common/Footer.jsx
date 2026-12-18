@@ -27,9 +27,13 @@ export default function Footer() {
               {/* Wahi Logo Code Jo Tune Bola */}
               <div className="w-11 h-11 rounded-full overflow-hidden shadow-md border-2 border-gold-400 group-hover:scale-105 transition-transform duration-300 bg-white shrink-0">
                 <img 
-                  src="/images/kashilogo4.png" 
+                  src="/images/kashilogo4-96.webp" 
                   alt="Make You Kashi Trip Logo" 
+                  width="96"
+                  height="96"
                   className="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
                   onError={(e) => {
                     // Agar image load na ho toh fallback text dikhaye
                     e.currentTarget.style.display = 'none';
@@ -42,11 +46,11 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm text-stone-300 leading-relaxed">
-              Govt. Registered Spiritual Pilgrimage Organization in Varanasi. Curating sacred soul journeys across Kashi, Ayodhya, Prayagraj, and Jyotirlinga corridors with authentic Vedic guides and dedicated care.
+              Explore yatra itineraries across Kashi, Ayodhya, Prayagraj and other destinations. Review each package for its route, duration and listed inclusions.
             </p>
             <div className="pt-2 flex items-center space-x-2 text-gold-400 text-xs">
               <ShieldCheck className="w-4 h-4 text-saffron-400" />
-              <span>Verified Pilgrim Hospitality • Since 2018</span>
+              <span>Package Details &amp; Yatra Enquiries</span>
             </div>
           </div>
 
@@ -58,12 +62,17 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm text-stone-300">
               <li>
                 <Link to="/packages/divine-kashi-darshan-3d2n" className="hover:text-gold-400 transition-colors">
-                  • Divine Kashi & Sarnath (3D/2N)
+                  • Kashi Vishwanath Tour Package (3 Days)
                 </Link>
               </li>
               <li>
                 <Link to="/packages/kashi-ayodhya-prayagraj-sangam-5d4n" className="hover:text-gold-400 transition-colors">
-                  • Kashi - Ayodhya - Prayagraj (5D/4N)
+                  • Ayodhya Varanasi Prayagraj Tour (5 Days)
+                </Link>
+              </li>
+              <li>
+                <Link to="/packages/ayodhya-ram-lalla-darshan-kashi-special-3d2n" className="hover:text-gold-400 transition-colors">
+                  • Varanasi to Ayodhya Tour Package (3 Days)
                 </Link>
               </li>
               <li>
@@ -79,11 +88,6 @@ export default function Footer() {
               <li>
                 <Link to="/packages/ujjain-omkareshwar-kashi-maha-jyotirlinga-6d5n" className="hover:text-gold-400 transition-colors">
                   • Kashi to Mahakaleshwar Jyotirlinga
-                </Link>
-              </li>
-              <li>
-                <Link to="/packages/kashi-gaya-pind-daan-mukti-yatra-4d3n" className="hover:text-gold-400 transition-colors">
-                  • Moksha & Gaya Pind Daan Special
                 </Link>
               </li>
             </ul>
@@ -102,7 +106,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/guide" className="hover:text-gold-400 transition-colors">
-                  • Mangala Aarti & Rudrabhishek Timings
+                  • Darshan & Aarti Planning
                 </Link>
               </li>
               <li>
@@ -111,8 +115,13 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/blog" className="hover:text-gold-400 transition-colors">
+                  • Kashi Travel Blog
+                </Link>
+              </li>
+              <li>
                 <Link to="/about" className="hover:text-gold-400 transition-colors">
-                  • Vedic Priest Lineage & Hospitality
+                  • Kashi Pilgrimage Planning
                 </Link>
               </li>
               <li>
@@ -139,7 +148,6 @@ export default function Footer() {
                   <a href="tel:+916391123302" className="hover:text-gold-400 font-semibold block">
                     +91 63911 23302
                   </a>
-                  <span className="text-xs text-stone-400">Available 24x7 for Pilgrim Support</span>
                 </div>
               </div>
               <div className="flex items-center space-x-3">

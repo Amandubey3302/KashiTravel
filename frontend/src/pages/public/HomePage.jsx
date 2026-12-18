@@ -14,17 +14,15 @@ import {
   Flame,
   Sunrise,
   HeartHandshake,
-  Star,
-  Quote
 } from 'lucide-react';
 import client from '../../api/client';
 import PackageCard from '../../components/common/PackageCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import InquiryModal from '../../components/common/InquiryModal';
+import { getResponsiveImageSrcSet } from '../../utils/imageHelper';
 
 export default function HomePage() {
   const [featuredPackages, setFeaturedPackages] = useState([]);
-  const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchDestination, setSearchDestination] = useState('');
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
@@ -33,17 +31,10 @@ export default function HomePage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        setLoading(true);
-        const [pkgRes, revRes] = await Promise.all([
-          client.get('/packages?featured=true').catch(() => ({ data: { packages: [] } })),
-          client.get('/reviews?limit=3').catch(() => ({ data: { reviews: [] } }))
-        ]);
+        const pkgRes = await client.get('/packages?featured=true');
 
-        if (pkgRes.data && pkgRes.data.packages) {
+        if (pkgRes.data && Array.isArray(pkgRes.data.packages)) {
           setFeaturedPackages(pkgRes.data.packages);
-        }
-        if (revRes.data && revRes.data.reviews) {
-          setReviews(revRes.data.reviews);
         }
       } catch (err) {
         console.error('Failed to fetch home data:', err);
@@ -68,25 +59,25 @@ export default function HomePage() {
     {
       title: 'Maha Ganga Aarti at Dashashwamedh',
       description: 'Witness the synchronized multi-tiered brass lamp ritual invoking Mother Ganga from exclusive private bajra boats.',
-      image: '/images/assi-ghat-ganga-aarti.jpg',
+      image: '/images/assi-ghat-ganga-aarti-480.webp',
       tag: 'Sacred Ritual'
     },
     {
       title: 'Subah-e-Banaras Dawn Boat Odyssey',
       description: 'Experience holy chants, sitar ragas, and Vedic Surya Namaskar as the sun ascends across 84 ancient stone ghats.',
-      image: '/images/assi-ghat.jpg',
+      image: '/images/assi-ghat-800.webp',
       tag: 'Dawn Awakening'
     },
     {
-      title: 'Shri Kashi Vishwanath VIP Darshan',
-      description: 'Hassle-free Sugam Darshan and Sanctum Sanctorum Rudrabhishek at the golden spire Jyotirlinga corridor.',
-      image: '/images/vishwanath-temple.jpg',
-      tag: 'VIP Sugam Darshan'
+      title: 'Shri Kashi Vishwanath Temple Darshan',
+      description: 'Plan a temple visit and check current darshan arrangements before travelling to the Kashi Vishwanath corridor.',
+      image: '/images/vishwanath-temple-480.webp',
+      tag: 'Temple Visit'
     },
     {
       title: 'Ayodhya Shri Ram Janmabhoomi Darshan',
       description: 'Experience divine tranquility at the newly consecrated grand temple of Maryada Purushottam Shri Ram Lalla.',
-      image: '/images/ayodhya-ram-mandir.jpg',
+      image: '/images/ayodhya-ram-mandir-800.webp',
       tag: 'Ramayana Circuit'
     }
   ];
@@ -96,11 +87,17 @@ export default function HomePage() {
       {/* HERO SECTION */}
       <section className="relative min-h-[85vh] sm:min-h-[90vh] flex items-center justify-center overflow-hidden">
         {/* Real Spiritual HD Background Image */}
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat transform scale-105 transition-transform duration-1000"
-          style={{
-            backgroundImage: `url('/images/homebg.jpg')`
-          }}
+        <img
+          src="/images/homebg-1600.webp"
+          srcSet="/images/homebg-800.webp 800w, /images/homebg-1600.webp 1600w"
+          sizes="100vw"
+          alt=""
+          aria-hidden="true"
+          width="1600"
+          height="1067"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
         {/* Multi-layer Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-maroon-950 via-maroon-950/70 to-black/40" />
@@ -109,20 +106,20 @@ export default function HomePage() {
           {/* Sacred Pill Badge */}
           <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-maroon-800/80 to-saffron-700/80 border border-gold-400/50 backdrop-blur-md px-4 py-1.5 rounded-full text-gold-300 text-xs sm:text-sm font-semibold mb-6 shadow-lg animate-fade-in">
             <Sparkles className="w-4 h-4 text-gold-300 animate-spin [animation-duration:6s]" />
-            <span>ॐ नमः शिवाय • Sacred Pilgrimage & VIP Temple Yatras</span>
+            <span>ॐ नमः शिवाय • Kashi Pilgrimage Planning</span>
           </div>
 
           {/* Heading */}
           <h1 className="font-playfair text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-tight mb-6 drop-shadow-md">
-            Explore the Eternal <br />
+            Kashi Vishwanath Darshan <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-saffron-400">
-               City of Kashi 
+              &amp; Varanasi Tours
             </span>
           </h1>
 
           {/* Subtitle */}
           <p className="max-w-2xl mx-auto text-base sm:text-xl text-stone-200 font-light leading-relaxed mb-10 drop-shadow">
-            From morning ghat walks and temple visits to stays and local rides, plan your Banaras visit without any hassle.
+            Plan a Varanasi pilgrimage around Kashi Vishwanath darshan, Ganga Aarti and the historic ghats. Browse available itineraries for Ayodhya, Prayagraj and other destinations.
           </p>
 
           {/* Search / Yatra Finder Bar */}
@@ -134,6 +131,7 @@ export default function HomePage() {
               <MapPin className="w-5 h-5 text-saffron-600 shrink-0 mr-2" />
               <input
                 type="text"
+                aria-label="Search yatras by destination"
                 value={searchDestination}
                 onChange={(e) => setSearchDestination(e.target.value)}
                 placeholder="Where does your soul wish to visit? (e.g. Kashi, Ayodhya, Prayagraj, Ujjain)"
@@ -153,20 +151,20 @@ export default function HomePage() {
           {/* Quick Stats Pill */}
           <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto text-cream-200 text-xs sm:text-sm">
             <div className="bg-black/40 backdrop-blur-xs p-3 rounded-xl border border-gold-500/20">
-              <p className="font-playfair text-2xl font-bold text-gold-400">10,000+</p>
-              <p className="text-stone-300">Pilgrims Blessed</p>
+              <p className="font-playfair text-lg sm:text-xl font-bold text-gold-400">Kashi</p>
+              <p className="text-stone-300">Temple Visits</p>
             </div>
             <div className="bg-black/40 backdrop-blur-xs p-3 rounded-xl border border-gold-500/20">
-              <p className="font-playfair text-2xl font-bold text-gold-400">100%</p>
-              <p className="text-stone-300">Satvik Hospitality</p>
+              <p className="font-playfair text-lg sm:text-xl font-bold text-gold-400">Varanasi</p>
+              <p className="text-stone-300">Ghats &amp; Aarti</p>
             </div>
             <div className="bg-black/40 backdrop-blur-xs p-3 rounded-xl border border-gold-500/20">
-              <p className="font-playfair text-2xl font-bold text-gold-400">24/7</p>
-              <p className="text-stone-300">Yatra Helpline</p>
+              <p className="font-playfair text-lg sm:text-xl font-bold text-gold-400">Yatra</p>
+              <p className="text-stone-300">Multi-city Routes</p>
             </div>
             <div className="bg-black/40 backdrop-blur-xs p-3 rounded-xl border border-gold-500/20">
-              <p className="font-playfair text-2xl font-bold text-gold-400">VIP</p>
-              <p className="text-stone-300">Sugam Darshan Pass</p>
+              <p className="font-playfair text-lg sm:text-xl font-bold text-gold-400">Custom</p>
+              <p className="text-stone-300">Itinerary Planning</p>
             </div>
           </div>
         </div>
@@ -199,7 +197,7 @@ export default function HomePage() {
         ) : (
           <div className="bg-white rounded-2xl p-12 text-center border border-gold-200 max-w-md mx-auto shadow-sm">
             <p className="font-playfair text-xl text-maroon-900 font-bold mb-2">No Featured Packages Found</p>
-            <p className="text-sm text-stone-500 mb-4">Please run the package seed script or browse all packages.</p>
+            <p className="text-sm text-stone-500 mb-4">Browse the full list of pilgrimage itineraries.</p>
             <Link
               to="/packages"
               className="inline-block bg-maroon-700 text-gold-200 px-5 py-2.5 rounded-lg text-sm font-semibold"
@@ -214,7 +212,7 @@ export default function HomePage() {
             to="/packages"
             className="inline-flex items-center space-x-2 bg-gradient-to-r from-maroon-800 to-maroon-900 hover:from-maroon-900 hover:to-black text-gold-200 px-8 py-3.5 rounded-full font-semibold text-sm shadow-md hover:shadow-lg transition-all border border-gold-500/40"
           >
-            <span>Explore All 15+ Sacred Yatras</span>
+            <span>Browse Kashi Trip Packages</span>
             <ArrowRight className="w-4 h-4 text-gold-400" />
           </Link>
         </div>
@@ -244,7 +242,13 @@ export default function HomePage() {
                 <div className="h-48 overflow-hidden relative">
                   <img
                     src={exp.image}
+                    srcSet={getResponsiveImageSrcSet(exp.image)}
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                     alt={`${exp.title} - ${exp.tag}`}
+                    width="480"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       e.currentTarget.src = '/images/assi-ghat-ganga-aarti.jpg';
                     }}
@@ -284,13 +288,13 @@ export default function HomePage() {
           <div>
             <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-100/70 px-3 py-1 rounded-full mb-3 border border-saffron-300/40">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Authentic Pilgrim Trust</span>
+              <span>Kashi Yatra Planning</span>
             </div>
             <h2 className="font-playfair font-bold text-3xl sm:text-4xl text-maroon-900 tracking-tight leading-tight">
-              Why Devotees Trust <br /> Make You Kashi Trip
+              Kashi Trip Details <br /> Before You Book
             </h2>
             <p className="text-stone-600 text-sm sm:text-base mt-4 leading-relaxed">
-              We understand that a pilgrimage is not a vacation—it is a sacred vow. Our founders and Vedic guides are native to Varanasi with deep roots in temple traditions.
+              Plan a Kashi pilgrimage around the places and experiences that matter to you. Review each package itinerary for its route, duration, pickup details and inclusions before making a booking request.
             </p>
 
             <div className="mt-8 space-y-4">
@@ -300,10 +304,10 @@ export default function HomePage() {
                 </div>
                 <div>
                   <h4 className="font-playfair font-bold text-base text-maroon-900">
-                    VIP Sugam Darshan Coordination
+                    Kashi Vishwanath Darshan Planning
                   </h4>
                   <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
-                    Avoid endless queues with organized darshan slots and specialized escort for senior citizens and families.
+                    Darshan arrangements and temple access can change. Check current temple guidance and confirm what is included in your selected itinerary.
                   </p>
                 </div>
               </div>
@@ -314,10 +318,10 @@ export default function HomePage() {
                 </div>
                 <div>
                   <h4 className="font-playfair font-bold text-base text-maroon-900">
-                    Authentic Vedic Purohits & Shastri Guides
+                    Rituals &amp; Local Experiences
                   </h4>
                   <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
-                    Perform Rudrabhishek, Tarpan, or Pind Daan with verified Tirth Purohits with transparent pooja samagri.
+                    Explore the experiences listed for each package, including temple visits, riverfront activities and rituals where specified.
                   </p>
                 </div>
               </div>
@@ -328,22 +332,25 @@ export default function HomePage() {
                 </div>
                 <div>
                   <h4 className="font-playfair font-bold text-base text-maroon-900">
-                    Pure Satvik Dining & Clean Sanitized AC Cabs
+                    Itinerary Details Before You Book
                   </h4>
                   <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
-                    Strict onion-garlic free Satvik meals upon request, clean hotels close to temples, and dedicated chauffeurs.
+                    Review package inclusions and exclusions, travel dates, pickup and drop details, and listed accommodation before sending a request.
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="mt-8 pt-4">
+            <div className="mt-8 pt-4 flex flex-wrap items-center gap-4">
               <button
                 onClick={() => setInquiryModalOpen(true)}
                 className="bg-maroon-700 hover:bg-maroon-800 text-gold-200 px-6 py-3 rounded-xl font-semibold text-sm shadow-md transition-colors"
               >
-                Plan a Custom Family Yatra
+                Plan a Custom Yatra
               </button>
+              <Link to="/guide" className="text-sm font-semibold text-maroon-800 underline underline-offset-4">
+                Read the Kashi darshan guide
+              </Link>
             </div>
           </div>
 
@@ -351,8 +358,14 @@ export default function HomePage() {
           <div className="relative">
             <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-gold-300/80">
               <img
-                src="/images/varanasi.jpg"
+                src="/images/varanasi-800.webp"
+                srcSet={getResponsiveImageSrcSet('/images/varanasi-800.webp')}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 alt="Ganga Aarti and Sacred Ghats in Varanasi"
+                width="480"
+                height="270"
+                loading="lazy"
+                decoding="async"
                 onError={(e) => {
                   e.currentTarget.src = '/images/assi-ghat-ganga-aarti.jpg';
                 }}
@@ -377,17 +390,17 @@ export default function HomePage() {
             Have Questions About Temple Darshans or Dates?
           </h3>
           <p className="text-stone-300 text-sm sm:text-base max-w-2xl mx-auto">
-            Our Varanasi temple coordinators are available 24/7 to help you book VIP Darshan slots, boat rides, or custom multi-city pilgrimage circuits.
+            Ask about Kashi Vishwanath darshan planning, Ganga Aarti experiences, pickup details, or a custom multi-city itinerary.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               onClick={() => setInquiryModalOpen(true)}
               className="w-full sm:w-auto bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-maroon-950 font-bold px-8 py-3.5 rounded-full shadow-lg text-sm transition-all"
             >
-              Request Free Yatra Consultation
+              Ask About Your Yatra
             </button>
             <a
-              href="tel:+9163911 23302"
+              href="tel:+916391123302"
               className="w-full sm:w-auto bg-white/10 hover:bg-white/20 text-cream-100 border border-gold-400/50 px-8 py-3.5 rounded-full font-semibold text-sm transition-all"
             >
               Call +91 63911 23302

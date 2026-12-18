@@ -45,24 +45,24 @@ exports.getPackages = async (req, res, next) => {
     const limitNum = parseInt(limit, 10);
     const skip = (pageNum - 1) * limitNum;
 
-    // Total count nikaalo (filter ke hisab se, taaki pata chale total kitne pages honge)
-    const totalPackages = await Package.countDocuments(filter);
-
     // --- Tera Purana Sorting Logic ---
     let query = Package.find(filter);
 
     if (sort === 'price-asc') {
-      query = query.sort({ price: 1 });
+      query = query.sort({ price: 1, _id: 1 });
     } else if (sort === 'price-desc') {
-      query = query.sort({ price: -1 });
+      query = query.sort({ price: -1, _id: -1 });
     } else if (sort === 'featured') {
-      query = query.sort({ featured: -1, createdAt: -1 });
+      query = query.sort({ featured: -1, createdAt: -1, _id: -1 });
     } else {
-      query = query.sort({ createdAt: -1 });
+      query = query.sort({ createdAt: -1, _id: -1 });
     }
 
-    // --- Data Fetch with Skip & Limit (Naya) ---
-    const packages = await query.skip(skip).limit(limitNum);
+    // Count and page data are independent, so fetch them concurrently.
+    const [totalPackages, packages] = await Promise.all([
+      Package.countDocuments(filter).exec(),
+      query.skip(skip).limit(limitNum).exec()
+    ]);
 
     // --- Response (Updated) ---
     res.status(200).json({
