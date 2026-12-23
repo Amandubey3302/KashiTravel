@@ -19,10 +19,11 @@ const protectAdmin = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || 'kashi_divine_blessing_secret_key_2026_spiritual_journey'
-    );
+    const secret = process.env.JWT_SECRET;
+    if (!secret || secret.length < 32) {
+      return res.status(503).json({ success: false, message: 'Authentication is not configured.' });
+    }
+    const decoded = jwt.verify(token, secret);
     const admin = await Admin.findById(decoded.id).select('-password');
 
     if (!admin) {

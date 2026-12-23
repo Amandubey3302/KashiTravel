@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, MapPin, ArrowRight, Star, Sparkles } from 'lucide-react';
-import { getPackageImage, getResponsiveImageSrcSet, FALLBACK_IMAGE } from '../../utils/imageHelper';
+import { getPackageImage, getPackageImageAlt, getResponsiveImageSrcSet, FALLBACK_IMAGE } from '../../utils/imageHelper';
 
 export default function PackageCard({ pkg }) {
   if (!pkg) return null;
@@ -32,7 +32,7 @@ export default function PackageCard({ pkg }) {
           src={coverImage}
           srcSet={getResponsiveImageSrcSet(coverImage)}
           sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-          alt={pkg.name || 'Sacred Pilgrimage Yatra'}
+          alt={getPackageImageAlt(coverImage, pkg.name || 'Pilgrimage package')}
           width="480"
           height="360"
           className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"

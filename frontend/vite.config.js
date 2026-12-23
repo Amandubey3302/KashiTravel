@@ -11,7 +11,7 @@ const escapeHtml = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&l
 
 function setPageSeo(html, requestUrl, detailSeo) {
   const { pathname, search } = new URL(requestUrl, 'http://localhost');
-  const tags = getSeoTags(detailSeo ?? getPageSeo(pathname, search), Boolean(detailSeo));
+  const tags = getSeoTags(detailSeo ?? getPageSeo(pathname, search), true);
   const lines = tags.map(([tag, attributes, content]) => {
     const attrs = Object.entries(attributes).map(([name, value]) => ' ' + name + '="' + escapeHtml(value) + '"').join('');
     const opening = '<' + tag + ' data-page-seo' + attrs + '>';
@@ -70,6 +70,18 @@ function pageSeoPlugin() {
         writeFile(join(dir, 'blog.html'), blogHtml),
         writeFile(join(blogDir, 'index.html'), blogHtml),
       ]);
+
+      const publicRoutes = ['/experiences', '/guide', '/about', '/contact'];
+      await Promise.all(publicRoutes.map(async (route) => {
+        const pageHtml = setPageSeo(html, route);
+        const pagePath = route.slice(1);
+        const pageDir = join(dir, pagePath);
+        await mkdir(pageDir, { recursive: true });
+        await Promise.all([
+          writeFile(join(pageDir, 'index.html'), pageHtml),
+          writeFile(join(dir, pagePath + '.html'), pageHtml),
+        ]);
+      }));
 
       await Promise.all(blogPosts.map(async (post) => {
         const detailHtml = setPageSeo(html, '/blog/' + post.slug, getBlogPostSeo(post));

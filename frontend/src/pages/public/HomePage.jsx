@@ -57,14 +57,14 @@ export default function HomePage() {
 
   const experiences = [
     {
-      title: 'Maha Ganga Aarti at Dashashwamedh',
-      description: 'Witness the synchronized multi-tiered brass lamp ritual invoking Mother Ganga from exclusive private bajra boats.',
+      title: 'Ganga Aarti at Dashashwamedh',
+      description: 'Learn about the evening Ganga Aarti at Dashashwamedh Ghat and check current viewing and riverfront arrangements before your visit.',
       image: '/images/assi-ghat-ganga-aarti-480.webp',
       tag: 'Sacred Ritual'
     },
     {
-      title: 'Subah-e-Banaras Dawn Boat Odyssey',
-      description: 'Experience holy chants, sitar ragas, and Vedic Surya Namaskar as the sun ascends across 84 ancient stone ghats.',
+      title: 'Sunrise Boat Ride on the Ganga',
+      description: 'See Varanasi’s riverfront from the water. Confirm the departure point, timing and boat arrangements for your travel date.',
       image: '/images/assi-ghat-800.webp',
       tag: 'Dawn Awakening'
     },
@@ -75,8 +75,8 @@ export default function HomePage() {
       tag: 'Temple Visit'
     },
     {
-      title: 'Ayodhya Shri Ram Janmabhoomi Darshan',
-      description: 'Experience divine tranquility at the newly consecrated grand temple of Maryada Purushottam Shri Ram Lalla.',
+      title: 'Shri Ram Mandir in Ayodhya',
+      description: 'Plan an Ayodhya temple visit and check current visitor guidance before travelling.',
       image: '/images/ayodhya-ram-mandir-800.webp',
       tag: 'Ramayana Circuit'
     }
@@ -173,7 +173,7 @@ export default function HomePage() {
       {/* FEATURED YATRA PACKAGES (FETCHED FROM BACKEND API) */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-100/70 px-3 py-1 rounded-full mb-3 border border-saffron-300/40">
+          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-saffron-800 bg-saffron-100/70 px-3 py-1 rounded-full mb-3 border border-saffron-300/40">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Divine Circuits</span>
           </div>
@@ -181,7 +181,7 @@ export default function HomePage() {
             Featured Sacred Yatra Packages
           </h2>
           <p className="text-stone-600 text-sm sm:text-base mt-3">
-            Handcrafted spiritual journeys across holy shrines, sacred rivers, and Jyotirlingas with pure Satvik arrangements.
+            Browse featured itineraries by destination, duration and listed inclusions, then open a package page to review its details.
           </p>
         </div>
 
@@ -286,7 +286,7 @@ export default function HomePage() {
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-100/70 px-3 py-1 rounded-full mb-3 border border-saffron-300/40">
+            <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-saffron-800 bg-saffron-100/70 px-3 py-1 rounded-full mb-3 border border-saffron-300/40">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Kashi Yatra Planning</span>
             </div>
@@ -303,9 +303,9 @@ export default function HomePage() {
                   <Sparkles className="w-5 h-5 text-gold-600" />
                 </div>
                 <div>
-                  <h4 className="font-playfair font-bold text-base text-maroon-900">
+                  <h3 className="font-playfair font-bold text-base text-maroon-900">
                     Kashi Vishwanath Darshan Planning
-                  </h4>
+                  </h3>
                   <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
                     Darshan arrangements and temple access can change. Check current temple guidance and confirm what is included in your selected itinerary.
                   </p>
@@ -317,9 +317,9 @@ export default function HomePage() {
                   <HeartHandshake className="w-5 h-5 text-gold-600" />
                 </div>
                 <div>
-                  <h4 className="font-playfair font-bold text-base text-maroon-900">
+                  <h3 className="font-playfair font-bold text-base text-maroon-900">
                     Rituals &amp; Local Experiences
-                  </h4>
+                  </h3>
                   <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
                     Explore the experiences listed for each package, including temple visits, riverfront activities and rituals where specified.
                   </p>
@@ -331,9 +331,9 @@ export default function HomePage() {
                   <CheckCircle className="w-5 h-5 text-gold-600" />
                 </div>
                 <div>
-                  <h4 className="font-playfair font-bold text-base text-maroon-900">
+                  <h3 className="font-playfair font-bold text-base text-maroon-900">
                     Itinerary Details Before You Book
-                  </h4>
+                  </h3>
                   <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
                     Review package inclusions and exclusions, travel dates, pickup and drop details, and listed accommodation before sending a request.
                   </p>

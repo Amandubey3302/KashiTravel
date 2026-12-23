@@ -12,7 +12,12 @@ import HomePage from './pages/public/HomePage';
 const PackagesPage = lazy(() => import('./pages/public/PackagesPage'));
 const PackageDetailPage = lazy(() => import('./pages/public/PackageDetailPage'));
 const ExperiencesPage = lazy(() => import('./pages/public/ExperiencesPage'));
-const GuidePage = lazy(() => import('./pages/public/GuidePage'));
+// Start the guide chunk download as soon as the app module loads on that route.
+// This avoids showing a short fallback page and then pushing the footer down.
+const guidePageModule = typeof window !== 'undefined' && window.location.pathname === '/guide'
+  ? import('./pages/public/GuidePage')
+  : null;
+const GuidePage = lazy(() => guidePageModule ?? import('./pages/public/GuidePage'));
 const BlogPage = lazy(() => import('./pages/public/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/public/BlogPostPage'));
 const AboutPage = lazy(() => import('./pages/public/AboutPage'));
@@ -34,12 +39,12 @@ function PublicLayout() {
   return (
     <div className="flex flex-col min-h-screen relative">
       <Navbar />
-      <main className="flex-1">
-        <Suspense fallback={<LoadingSpinner text="Loading page..." />}>
+      <Suspense fallback={<main className="flex-1"><LoadingSpinner text="Loading page..." /></main>}>
+        <main className="flex-1">
           <Outlet />
-        </Suspense>
-      </main>
-      <Footer />
+        </main>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

@@ -34,6 +34,7 @@ const missingPackageSeo = {
 const unavailablePackageSeo = {
   title: 'Yatra Package Temporarily Unavailable | Make You Kashi Trip',
   description: 'The yatra itinerary could not be loaded. Please try again.',
+  robots: 'noindex, follow',
 };
 
 export default function PackageDetailPage() {
@@ -397,15 +398,6 @@ function PackageDetails({ slug }) {
               <p className="text-stone-700 leading-relaxed text-sm sm:text-base">
                 {pkg.overview || 'Review the destinations, itinerary and package details below before sending a booking request.'}
               </p>
-
-              {seo?.faq && (
-                <div className="mt-5 border-t border-gold-100 pt-4">
-                  <h3 className="font-semibold text-maroon-900 mb-2">
-                    Is a Varanasi to Ayodhya one day tour package available?
-                  </h3>
-                  <p className="text-stone-600 text-sm leading-relaxed">{seo.faq}</p>
-                </div>
-              )}
 
               {/* Quick Specs Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-6 border-t border-gold-100 text-xs sm:text-sm">

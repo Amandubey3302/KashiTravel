@@ -39,6 +39,10 @@ export default function AboutPage() {
             <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
               Each package page includes the available itinerary details and a booking request form. For a custom plan, contact the team with your travel dates, group size, destinations and any questions about temple visits.
             </p>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-sm font-semibold text-maroon-800">
+              <Link to="/packages" className="underline underline-offset-4">Compare yatra packages</Link>
+              <Link to="/guide" className="underline underline-offset-4">Read the darshan planning guide</Link>
+            </div>
           </div>
 
           <div className="rounded-3xl overflow-hidden shadow-xl border-2 border-gold-300 h-80 sm:h-96">

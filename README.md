@@ -15,7 +15,7 @@ kashi/
 │   ├── models/                      # Admin, Package, Booking, Inquiry, Review
 │   ├── routes/                      # Express route endpoints
 │   ├── .env                         # Server environment configuration
-│   ├── seedAdmin.js                 # Creates makeyourkashitrip@gmail.com
+│   ├── seedAdmin.js                 # Creates or updates the admin from environment values
 │   ├── seedPackages.js              # Seeds 15 authentic spiritual packages
 │   ├── seedReviews.js               # Seeds verified pilgrim testimonials
 │   └── server.js                    # Express HTTP server entrypoint
@@ -83,17 +83,16 @@ npm run dev
 
 ---
 
-### Package detail metadata in production builds
+### Public page metadata in production builds
 
-Set PACKAGE_SEO_API_URL to the public catalog API base, including /api, before running npm run build in frontend. Vite writes HTML with each package’s title, canonical, sharing tags, and breadcrumb markup so they are visible before JavaScript runs. Use the same catalog as the frontend and rebuild after catalog changes. Without this setting, detail pages resolve their metadata from the live API in the browser.
+Vite writes route-specific HTML metadata for the public pages and blog articles during the frontend build. To also generate metadata pages for every package, set PACKAGE_SEO_API_URL to the public catalog API base, including /api, before running npm run build. Use the same catalog as the frontend and rebuild after catalog changes. Without this setting, package metadata is resolved from the live API in the browser; page content itself is rendered by the React app.
 
-## 🔐 Admin Access & Credentials
+## 🔐 Admin Access
 
 The admin portal is **hidden from the public website navigation** and can only be accessed by manually typing the URL:
 
 - **Admin Login URL**: `http://localhost:5173/admin/login`
-- **Email**: `makeyourkashitrip@gmail.com`
-- **Password**: `kashi@2026`
+- Set `JWT_SECRET` to a random value of at least 32 characters, and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`. Then run `npm run seed:admin` from `backend/`. Use a unique admin password with at least 12 characters. The seed script does not print it.
 
 Once authenticated, you will be redirected to `http://localhost:5173/admin/dashboard` where you can:
 1. **View Real-Time Metrics**: Total Bookings, Pending Requests, Confirmed Yatras, Active Packages, Inquiries count, and Total Revenue.
