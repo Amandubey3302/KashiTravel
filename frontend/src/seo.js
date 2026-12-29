@@ -1,4 +1,5 @@
 import { blogPosts } from './data/blogPosts.js';
+import { getBlogImage } from './data/blogImages.js';
 
 const origin = 'https://makeyoukashitrip.com';
 const brand = 'Make You Kashi Trip';
@@ -10,28 +11,28 @@ const home = {
   imageAlt: 'The ghats of Varanasi on the Ganges',
 };
 const packages = {
-  title: 'Kashi Trip Package | Varanasi, Ayodhya & Prayagraj',
-  description: 'Compare Kashi trip packages for Varanasi, Ayodhya and Prayagraj. Check routes, durations, listed inclusions and prices before sending a booking request.',
+  title: 'Varanasi Tour Packages & Kashi Trip Packages',
+  description: 'Compare Varanasi tour packages and Kashi trip packages for Varanasi, Ayodhya and Prayagraj. Check routes, durations, inclusions and prices before booking.',
   keywords: ['Kashi trip package', 'Kashi yatra package', 'Varanasi tour packages', 'Kashi Ayodhya Prayagraj tour packages'],
   image: '/images/ayodhya-ram-mandir-1600.webp',
   imageAlt: 'Shri Ram Mandir in Ayodhya',
 };
 const pageSeo = {
   '/experiences': {
-    title: 'Varanasi Spiritual Experiences & Ganga Aarti | Make You Kashi Trip',
+    title: 'Varanasi Spiritual Experiences & Ganga Aarti',
     description: 'Explore Varanasi experiences including Ganga Aarti, sunrise boat rides, Kashi Vishwanath darshan and Sarnath. Check package itineraries for details.',
     keywords: ['Varanasi spiritual experiences', 'Ganga Aarti in Varanasi', 'Varanasi sunrise boat ride', 'Sarnath visit'],
     schemaType: 'WebPage',
   },
   '/guide': {
-    title: 'Kashi Vishwanath Sugam Darshan Booking Guide | Make You Kashi Trip',
-    description: 'Check Kashi Vishwanath Sugam Darshan booking guidance and current entry rules. Package assistance is itinerary-specific; enquiries do not reserve temple entry.',
+    title: 'Kashi Vishwanath Sugam Darshan Booking Guide',
+    description: 'Check Kashi Vishwanath Sugam Darshan guidance and current entry rules. Package assistance is itinerary-specific; enquiries do not reserve temple entry.',
     keywords: ['Kashi Vishwanath Sugam Darshan booking', 'Kashi Vishwanath darshan guide', 'Sugam Darshan package assistance', 'Varanasi temple visit planning'],
     schemaType: 'WebPage',
   },
   '/blog': {
-    title: 'Kashi Travel Blog & Guides | Make You Kashi Trip',
-    description: 'Read practical Varanasi travel guides, Sarnath visit planning and Kashi-Ayodhya-Prayagraj itinerary advice, with links to official sources and current packages.',
+    title: 'Varanasi Travel Guides & Kashi Blog | Make You Kashi Trip',
+    description: 'Plan a Varanasi trip with practical guides to Kashi Vishwanath, Ganga Aarti, family budgets, local transfers, Sarnath and Ayodhya-Prayagraj routes.',
     keywords: ['Kashi travel blog', 'Varanasi travel guide', 'Sarnath visit planning', 'Kashi pilgrimage guides'],
     image: '/images/homebg-1600.webp',
     imageAlt: 'The ghats of Varanasi on the Ganges',
@@ -59,9 +60,26 @@ const pageSeo = {
   },
   '/contact': {
     title: 'Kashi Yatra Enquiry | Make You Kashi Trip',
-    description: 'Contact Make You Kashi Trip about Varanasi tour packages, Kashi darshan and custom yatra planning. Share your dates and travel requirements.',
+    description: 'Contact Make You Kashi Trip about Varanasi tour packages, Kashi darshan and custom yatra planning across our Varanasi service area.',
     keywords: ['Kashi yatra enquiry', 'Varanasi tour enquiry', 'custom Kashi yatra', 'pilgrimage package enquiry'],
-    schemaType: 'ContactPage',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      name: 'Kashi Yatra Enquiry | Make You Kashi Trip',
+      url: origin + '/contact',
+      description: 'Contact Make You Kashi Trip for Varanasi tour packages and pilgrimage planning.',
+      mainEntity: {
+        '@type': 'Organization',
+        '@id': origin + '/#agency',
+        name: brand,
+        url: origin + '/',
+        telephone: '+916391123302',
+        areaServed: [
+          { '@type': 'City', name: 'Varanasi' },
+          { '@type': 'AdministrativeArea', name: 'Uttar Pradesh' },
+        ],
+      },
+    },
   },
 };
 
@@ -275,6 +293,7 @@ export function getPackageDetailSeo(pkg, image, imageAlt) {
 
 export function getBlogPostSeo(post) {
   const url = origin + '/blog/' + encodeURIComponent(post.slug);
+  const image = getBlogImage(post);
   const breadcrumb = {
     '@type': 'BreadcrumbList',
     itemListElement: [
@@ -287,14 +306,15 @@ export function getBlogPostSeo(post) {
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.description,
-    image: [new URL(post.image ?? home.image, origin).href],
+    image: [new URL(image.src, origin).href],
     datePublished: post.datePublished,
     dateModified: post.dateModified ?? post.datePublished,
-    author: { '@type': 'Organization', name: brand, url: origin + '/about' },
-    publisher: { '@type': 'Organization', name: brand, url: origin + '/' },
+    author: { '@type': 'Organization', name: post.author, url: origin + '/about' },
+    publisher: { '@type': 'Organization', '@id': origin + '/#agency', name: brand, url: origin + '/', telephone: '+916391123302' },
     articleSection: post.category,
     keywords: [post.primaryKeyword, ...post.secondaryKeywords].join(', '),
-    inLanguage: 'en',
+    inLanguage: 'en-IN',
+    wordCount: post.wordCount,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
   };
 
@@ -302,8 +322,8 @@ export function getBlogPostSeo(post) {
     title: post.seoTitle,
     description: post.description,
     keywords: [post.primaryKeyword, ...post.secondaryKeywords],
-    image: post.image ?? home.image,
-    imageAlt: post.imageAlt ?? home.imageAlt,
+    image: image.src,
+    imageAlt: image.alt,
     url,
     canonical: url,
     openGraphType: 'article',

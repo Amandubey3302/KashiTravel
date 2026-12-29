@@ -19,11 +19,13 @@ import client from '../../api/client';
 import PackageCard from '../../components/common/PackageCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import InquiryModal from '../../components/common/InquiryModal';
+import LatestGuides from '../../components/blog/LatestGuides';
 import { getResponsiveImageSrcSet } from '../../utils/imageHelper';
 
-export default function HomePage() {
-  const [featuredPackages, setFeaturedPackages] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function HomePage({ initialPackages = null } = {}) {
+  const hasInitialPackages = Array.isArray(initialPackages);
+  const [featuredPackages, setFeaturedPackages] = useState(() => initialPackages ?? []);
+  const [loading, setLoading] = useState(!hasInitialPackages);
   const [searchDestination, setSearchDestination] = useState('');
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const navigate = useNavigate();
@@ -384,6 +386,7 @@ export default function HomePage() {
       </section>
 
       {/* QUICK INQUIRY CALL-TO-ACTION */}
+      <LatestGuides />
       <section className="bg-gradient-to-r from-maroon-900 via-maroon-800 to-maroon-950 py-14 border-y-2 border-gold-500">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-cream-100 space-y-6">
           <h3 className="font-playfair font-bold text-3xl sm:text-4xl text-gold-200">

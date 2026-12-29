@@ -111,9 +111,9 @@ export default function ContactPage() {
                     <MapPin className="w-5 h-5 text-saffron-600" />
                   </div>
                   <div>
-                    <h5 className="font-bold text-maroon-950">Address in Kashi</h5>
+                    <h5 className="font-bold text-maroon-950">Varanasi Service Area</h5>
                     <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
-                      Ravidrapuri near smile dental, Varanasi, 221010, Uttar Pradesh
+                      Varanasi and nearby pilgrimage destinations. The mailing location is not a walk-in office; please contact us to plan your itinerary and pickup.
                     </p>
                   </div>
                 </div>

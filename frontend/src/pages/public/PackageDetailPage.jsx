@@ -37,13 +37,16 @@ const unavailablePackageSeo = {
   robots: 'noindex, follow',
 };
 
-export default function PackageDetailPage() {
+export default function PackageDetailPage({ initialPackage = null } = {}) {
   const { slug } = useParams();
-  return <PackageDetails key={slug} slug={slug} />;
+  const matchingPackage = initialPackage?.slug === slug ? initialPackage : null;
+  return <PackageDetails key={slug} slug={slug} initialPackage={matchingPackage} />;
 }
 
-function PackageDetails({ slug }) {
-  const [result, setResult] = useState({ status: 'loading' });
+function PackageDetails({ slug, initialPackage }) {
+  const [result, setResult] = useState(() => initialPackage
+    ? { status: 'ready', pkg: initialPackage }
+    : { status: 'loading' });
   const [retryCount, setRetryCount] = useState(0);
   const { status, pkg } = result;
   const images = useMemo(() => getPackageGalleryImages(pkg), [pkg]);
@@ -86,7 +89,9 @@ function PackageDetails({ slug }) {
         setResult(data.package ? { status: 'ready', pkg: data.package } : { status: 'error' });
       } catch (error) {
         if (controller.signal.aborted) return;
-        setResult({ status: error.response?.status === 404 ? 'missing' : 'error' });
+        setResult((current) => current.status === 'ready'
+          ? current
+          : { status: error.response?.status === 404 ? 'missing' : 'error' });
       }
     }
 

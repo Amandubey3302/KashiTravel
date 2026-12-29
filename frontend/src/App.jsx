@@ -70,7 +70,7 @@ function NotFoundPage() {
   );
 }
 
-export default function App() {
+export default function App({ pageData = {} } = {}) {
   return (
     <SmoothScroll>
       <PageSeo />
@@ -81,9 +81,20 @@ export default function App() {
         <Routes>
           {/* Public Website Routes */}
           <Route element={<PublicLayout />}>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/packages" element={<PackagesPage />} />
-            <Route path="/packages/:slug" element={<PackageDetailPage />} />
+            <Route path="/" element={<HomePage initialPackages={pageData.featuredPackages ?? null} />} />
+            <Route
+              path="/packages"
+              element={(
+                <PackagesPage
+                  initialPackages={pageData.packages ?? null}
+                  initialTotalPages={pageData.totalPages ?? 1}
+                />
+              )}
+            />
+            <Route
+              path="/packages/:slug"
+              element={<PackageDetailPage initialPackage={pageData.package ?? null} />}
+            />
             <Route path="/experiences" element={<ExperiencesPage />} />
             <Route path="/guide" element={<GuidePage />} />
             <Route path="/blog" element={<BlogPage />} />

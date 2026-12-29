@@ -3,13 +3,17 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { AuthProvider } from './context/AuthContext';
+import { readPageBootstrap } from './lib/pageBootstrap';
 import './index.css';
+import './blog.css';
+
+const pageData = readPageBootstrap();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        <App pageData={pageData} />
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>

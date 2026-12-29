@@ -5,6 +5,10 @@ export default function SmoothScroll({ children }) {
   const location = useLocation();
 
   useEffect(() => {
+    if (/^\/blog(?:\/|$)/.test(location.pathname)) {
+      if (!window.location.hash) window.scrollTo(0, 0);
+      return;
+    }
     if (location.pathname.startsWith('/admin') || window.matchMedia('(max-width: 767px)').matches) {
       window.scrollTo(0, 0);
       return;

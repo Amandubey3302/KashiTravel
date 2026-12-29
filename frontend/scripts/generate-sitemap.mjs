@@ -13,7 +13,9 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { blogPosts } from '../src/data/blogPosts.js';
+import './compile-blog.mjs';
+
+const { blogPosts } = await import('../src/data/blogPosts.js');
 
 const siteInput = process.env.SITE_URL;
 if (!siteInput) {

@@ -19,19 +19,21 @@ const categories = [
 const pageSize = 9;
 const paginationClass = 'flex items-center space-x-1 px-5 py-2.5 rounded-xl font-bold text-sm shadow-md bg-maroon-800 text-gold-200 hover:bg-maroon-900';
 
-export default function PackagesPage() {
-  const [packages, setPackages] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
+export default function PackagesPage({ initialPackages = null, initialTotalPages = 1 } = {}) {
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search')?.trim() ?? '';
   const selectedCategory = searchParams.get('category') || 'All';
   const selectedSort = searchParams.get('sort') || 'default';
   const currentPage = getPackagePage(searchParams);
-  const [totalPages, setTotalPages] = useState(1);
-  const [retryCount, setRetryCount] = useState(0);
   const hasFilters = Boolean(search || selectedCategory !== 'All' || selectedSort !== 'default');
+  const hasInitialPackages = Array.isArray(initialPackages)
+    && currentPage === 1
+    && !hasFilters;
+  const [packages, setPackages] = useState(() => hasInitialPackages ? initialPackages : []);
+  const [loading, setLoading] = useState(!hasInitialPackages);
+  const [error, setError] = useState('');
+  const [totalPages, setTotalPages] = useState(hasInitialPackages ? initialTotalPages : 1);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,7 +42,7 @@ export default function PackagesPage() {
     if (selectedSort !== 'default') params.sort = selectedSort;
     if (search) params.search = search;
 
-    setLoading(true);
+    if (!hasInitialPackages) setLoading(true);
     setError('');
 
     async function fetchPackages() {
@@ -63,8 +65,10 @@ export default function PackagesPage() {
       } catch (error) {
         if (controller.signal.aborted) return;
         console.error('Failed to load packages:', error);
-        setError('Unable to load yatra packages. Please try again.');
-        setPackages([]);
+        if (!hasInitialPackages) {
+          setError('Unable to load yatra packages. Please try again.');
+          setPackages([]);
+        }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -72,7 +76,7 @@ export default function PackagesPage() {
 
     fetchPackages();
     return () => controller.abort();
-  }, [currentPage, search, selectedCategory, selectedSort, retryCount, setSearchParams]);
+  }, [currentPage, search, selectedCategory, selectedSort, retryCount, setSearchParams, hasInitialPackages]);
 
   function setFilter(key, value) {
     const next = new URLSearchParams(searchParams);
@@ -113,7 +117,7 @@ export default function PackagesPage() {
               <span>Divine Itineraries</span>
             </div>
             <h1 className="font-playfair font-bold text-3xl sm:text-5xl text-white tracking-tight">
-              Kashi Trip Package Options for Varanasi, Ayodhya &amp; Prayagraj
+              Varanasi Tour Packages for Kashi, Ayodhya &amp; Prayagraj
             </h1>
             <p className="text-stone-300 text-sm sm:text-base mt-3 leading-relaxed">
               Browse Kashi yatra packages and Varanasi tour packages, including journeys to Ayodhya and Prayagraj. Compare each available itinerary by route, duration, listed inclusions and price, then review the day-by-day plan and booking request details.
@@ -189,7 +193,7 @@ export default function PackagesPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {loading ? (
           <LoadingSpinner text="Loading yatra packages..." />
-        ) : error ? (
+        ) : error && packages.length === 0 ? (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center max-w-lg mx-auto">
             <p className="text-red-700 font-medium mb-3">{error}</p>
             <button
@@ -202,6 +206,11 @@ export default function PackagesPage() {
           </div>
         ) : packages.length > 0 ? (
           <>
+            {error && (
+              <p role="status" className="text-center text-xs text-stone-500 mb-4">
+                Live package data is temporarily unavailable. Confirm current prices and availability before booking.
+              </p>
+            )}
             <div className="flex items-center justify-between mb-6">
               <p className="text-sm text-stone-600 font-medium">
                 Showing <span className="font-bold text-maroon-900">{packages.length}</span> pilgrimage itineraries
