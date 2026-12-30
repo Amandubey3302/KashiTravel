@@ -110,7 +110,7 @@ let server;
 // Start Express only after MongoDB connection
 async function startServer() {
   try {
-    console.log('[Database] Connecting to MongoDB Atlas...');
+    console.log('[Database] Connecting to MongoDB...');
 
     await connectDB();
 

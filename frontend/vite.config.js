@@ -223,7 +223,8 @@ function pageSeoPlugin() {
         const { renderSeoPage } = await server.ssrLoadModule('/src/seoPrerender.jsx');
         const template = await readFile(join(config.root, 'index.html'), 'utf8');
         const transformed = await server.transformIndexHtml(url, template);
-        const apiBase = process.env.PACKAGE_SEO_API_URL || server.config.env.VITE_API_URL || 'http://localhost:5000/api';
+        const configuredApiBase = process.env.PACKAGE_SEO_API_URL || server.config.env.VITE_API_URL || '/api';
+        const apiBase = new URL(configuredApiBase, 'http://localhost:5000').toString();
         const pageData = await getDevPageData(route, apiBase);
         const pkg = pageData.package;
         const detailSeo = pkg
@@ -261,6 +262,11 @@ function pageSeoPlugin() {
       const apiBase = process.env.PACKAGE_SEO_API_URL || config.env.VITE_API_URL;
       if (!apiBase) {
         throw new Error('Set PACKAGE_SEO_API_URL to the public package catalogue API before building SEO routes.');
+      }
+      try {
+        new URL(apiBase);
+      } catch {
+        throw new Error('Set PACKAGE_SEO_API_URL to an absolute public package catalogue URL before building SEO routes.');
       }
       const packages = [...await getBuildPackages(apiBase)];
       const html = await readFile(join(dir, 'index.html'), 'utf8');
@@ -345,7 +351,13 @@ export default defineConfig({
   ssr,
   server: {
     port: 5173,
-    host: true
+    host: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5000',
+        changeOrigin: true,
+      },
+    },
   }
 });
 
