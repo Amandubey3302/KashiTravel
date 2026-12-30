@@ -140,7 +140,7 @@ export default function Footer() {
             <div className="space-y-3 text-sm text-stone-300">
               <div className="flex items-start space-x-3">
                 <MapPin className="w-5 h-5 text-saffron-400 shrink-0 mt-0.5" />
-                <span>Ravidrapuri near smile dental, Varanasi, 221010, Uttar Pradesh</span>
+                <span>Varanasi service area and nearby pilgrimage routes. Contact us to arrange your itinerary and pickup.</span>
               </div>
               <div className="flex items-center space-x-3">
                 <Phone className="w-5 h-5 text-saffron-400 shrink-0" />

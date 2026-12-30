@@ -1,4 +1,5 @@
 import { blogPosts } from './data/blogPosts.js';
+import { getBlogImage } from './data/blogImages.js';
 
 const origin = 'https://makeyoukashitrip.com';
 const brand = 'Make You Kashi Trip';
@@ -10,26 +11,28 @@ const home = {
   imageAlt: 'The ghats of Varanasi on the Ganges',
 };
 const packages = {
-  title: 'Kashi Trip Package | Varanasi, Ayodhya & Prayagraj',
-  description: 'Compare Kashi trip packages for Varanasi, Ayodhya and Prayagraj. Check routes, durations, listed inclusions and prices before sending a booking request.',
+  title: 'Varanasi Tour Packages & Kashi Trip Packages',
+  description: 'Compare Varanasi tour packages and Kashi trip packages for Varanasi, Ayodhya and Prayagraj. Check routes, durations, inclusions and prices before booking.',
   keywords: ['Kashi trip package', 'Kashi yatra package', 'Varanasi tour packages', 'Kashi Ayodhya Prayagraj tour packages'],
   image: '/images/ayodhya-ram-mandir-1600.webp',
   imageAlt: 'Shri Ram Mandir in Ayodhya',
 };
 const pageSeo = {
   '/experiences': {
-    title: 'Varanasi Spiritual Experiences & Ganga Aarti | Make You Kashi Trip',
+    title: 'Varanasi Spiritual Experiences & Ganga Aarti',
     description: 'Explore Varanasi experiences including Ganga Aarti, sunrise boat rides, Kashi Vishwanath darshan and Sarnath. Check package itineraries for details.',
     keywords: ['Varanasi spiritual experiences', 'Ganga Aarti in Varanasi', 'Varanasi sunrise boat ride', 'Sarnath visit'],
+    schemaType: 'WebPage',
   },
   '/guide': {
-    title: 'Kashi Vishwanath Sugam Darshan Booking Guide | Make You Kashi Trip',
-    description: 'Check Kashi Vishwanath Sugam Darshan booking guidance and current entry rules. Package assistance is itinerary-specific; enquiries do not reserve temple entry.',
+    title: 'Kashi Vishwanath Sugam Darshan Booking Guide',
+    description: 'Check Kashi Vishwanath Sugam Darshan guidance and current entry rules. Package assistance is itinerary-specific; enquiries do not reserve temple entry.',
     keywords: ['Kashi Vishwanath Sugam Darshan booking', 'Kashi Vishwanath darshan guide', 'Sugam Darshan package assistance', 'Varanasi temple visit planning'],
+    schemaType: 'WebPage',
   },
   '/blog': {
-    title: 'Kashi Travel Blog & Guides | Make You Kashi Trip',
-    description: 'Read practical Varanasi travel guides, Sarnath visit planning and Kashi-Ayodhya-Prayagraj itinerary advice, with links to official sources and current packages.',
+    title: 'Varanasi Travel Guides & Kashi Blog | Make You Kashi Trip',
+    description: 'Plan a Varanasi trip with practical guides to Kashi Vishwanath, Ganga Aarti, family budgets, local transfers, Sarnath and Ayodhya-Prayagraj routes.',
     keywords: ['Kashi travel blog', 'Varanasi travel guide', 'Sarnath visit planning', 'Kashi pilgrimage guides'],
     image: '/images/homebg-1600.webp',
     imageAlt: 'The ghats of Varanasi on the Ganges',
@@ -53,11 +56,30 @@ const pageSeo = {
     title: 'About Make You Kashi Trip | Kashi Pilgrimage Planning',
     description: 'Learn about Make You Kashi Trip and our approach to Kashi pilgrimage planning, Varanasi temple visits and multi-destination yatra itineraries.',
     keywords: ['Kashi pilgrimage planning', 'Varanasi pilgrimage assistance', 'Kashi travel planning', 'multi-city pilgrimage itineraries'],
+    schemaType: 'AboutPage',
   },
   '/contact': {
     title: 'Kashi Yatra Enquiry | Make You Kashi Trip',
-    description: 'Contact Make You Kashi Trip about Varanasi tour packages, Kashi darshan and custom yatra planning. Share your dates and travel requirements.',
+    description: 'Contact Make You Kashi Trip about Varanasi tour packages, Kashi darshan and custom yatra planning across our Varanasi service area.',
     keywords: ['Kashi yatra enquiry', 'Varanasi tour enquiry', 'custom Kashi yatra', 'pilgrimage package enquiry'],
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      name: 'Kashi Yatra Enquiry | Make You Kashi Trip',
+      url: origin + '/contact',
+      description: 'Contact Make You Kashi Trip for Varanasi tour packages and pilgrimage planning.',
+      mainEntity: {
+        '@type': 'Organization',
+        '@id': origin + '/#agency',
+        name: brand,
+        url: origin + '/',
+        telephone: '+916391123302',
+        areaServed: [
+          { '@type': 'City', name: 'Varanasi' },
+          { '@type': 'AdministrativeArea', name: 'Uttar Pradesh' },
+        ],
+      },
+    },
   },
 };
 
@@ -69,10 +91,6 @@ const packageKeywordTargets = {
       'Kashi Vishwanath Sugam Darshan assistance',
       'Varanasi Ganga Aarti and Sarnath package',
     ],
-    title: 'Kashi Vishwanath Tour Package | 3 Days | Make You Kashi Trip',
-    description: '3-day Kashi Vishwanath tour package with Ganga Aarti, Sarnath and listed VIP Sugam Darshan assistance. Package enquiries do not reserve temple entry.',
-    heading: 'Kashi Vishwanath Tour Package: Divine Kashi Darshan',
-    intro: 'This 3-day Varanasi itinerary includes Kashi Vishwanath darshan, listed assistance with VIP Sugam Darshan, Ganga Aarti and Sarnath. Review the inclusions and confirm darshan arrangements before sending a package booking request.',
     guideLink: true,
   },
   'ayodhya-ram-lalla-darshan-kashi-special-3d2n': {
@@ -82,11 +100,6 @@ const packageKeywordTargets = {
       '3 day Varanasi Ayodhya pilgrimage',
       'Ram Mandir and Kashi Vishwanath tour',
     ],
-    title: 'Varanasi to Ayodhya Tour Package | 3 Days | Make You Kashi Trip',
-    description: '3-day Varanasi to Ayodhya tour package with Kashi Vishwanath, Ram Mandir, private transfers and two hotel nights. Review the itinerary and booking details.',
-    heading: 'Varanasi to Ayodhya Tour Package (3 Days / 2 Nights)',
-    intro: 'Travel from Varanasi to Ayodhya on this 3-day itinerary, with Kashi Vishwanath, Ram Mandir and local temple visits. Review pickup and drop details, inclusions and route before sending a booking request.',
-    faq: 'The current listing is a 3 Days / 2 Nights itinerary; no one-day package is listed in the catalogue. Contact us to ask whether a custom schedule may be available for your travel dates.',
   },
   'kashi-ayodhya-prayagraj-sangam-5d4n': {
     primaryKeyword: 'Ayodhya Varanasi Prayagraj tour',
@@ -95,10 +108,6 @@ const packageKeywordTargets = {
       'Varanasi Ayodhya Prayagraj itinerary',
       '5 day Ayodhya Varanasi Prayagraj pilgrimage',
     ],
-    title: 'Ayodhya Varanasi Prayagraj Tour | 5 Days | Make You Kashi Trip',
-    description: '5-day Kashi, Ayodhya and Prayagraj pilgrimage. Check the daily itinerary, temple visits and listed transfers before sending a booking request.',
-    heading: 'Ayodhya, Varanasi & Prayagraj Tour Package (5 Days / 4 Nights)',
-    intro: 'This 5-day pilgrimage brings together Kashi (Varanasi), Ayodhya and Prayagraj. Review the day-by-day route, darshan stops, listed transfers and inclusions before sending a booking request.',
   },
 };
 
@@ -110,10 +119,42 @@ export function getPackagePage(searchParams) {
 
 export function getPageSeo(pathname, search = '') {
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (path !== '/' && path !== '/packages') return pageSeo[path] ?? {
-    title: 'Make You Kashi Trip | Kashi Pilgrimage Planning',
-    description: 'Explore pilgrimage itineraries and travel planning for Kashi, Varanasi and nearby destinations.',
-  };
+  if (path.startsWith('/admin')) {
+    return {
+      title: 'Admin | ' + brand,
+      description: 'Administration area.',
+      robots: 'noindex, nofollow',
+    };
+  }
+
+  if (path !== '/' && path !== '/packages') {
+    const content = pageSeo[path];
+    if (!content) {
+      return {
+        title: 'Page Not Found | ' + brand,
+        description: 'This page is unavailable. Browse Kashi pilgrimage itineraries and travel guides.',
+        robots: 'noindex, follow',
+      };
+    }
+
+    const { schemaType = 'WebPage', ...page } = content;
+    const url = page.url ?? origin + path;
+    return {
+      ...page,
+      image: page.image ?? home.image,
+      imageAlt: page.imageAlt ?? home.imageAlt,
+      url,
+      canonical: page.canonical ?? url,
+      schema: page.schema ?? {
+        '@context': 'https://schema.org',
+        '@type': schemaType,
+        name: page.title,
+        url,
+        description: page.description,
+        inLanguage: 'en',
+      },
+    };
+  }
 
   const isPackages = path === '/packages';
   const params = new URLSearchParams(search);
@@ -141,26 +182,37 @@ export function getPageSeo(pathname, search = '') {
 }
 
 export function getPackageDetailSeo(pkg, image, imageAlt) {
-  const url = origin + '/packages/' + encodeURIComponent(pkg.slug);
-  const destinations = pkg.destinations?.join(', ') || pkg.name;
-  const duration = pkg.duration?.trim();
-  const detailText = [duration, destinations, 'itinerary, listed inclusions and booking request'].filter(Boolean).join(' ');
-  const description = detailText.length <= 160
-    ? 'Explore the ' + detailText + '.'
-    : 'Explore ' + [duration, destinations, 'itinerary and listed inclusions'].filter(Boolean).join(' ').slice(0, 145).replace(/\s+\S*$/, '') + '.';
+  const packageName = typeof pkg?.name === 'string' && pkg.name.trim() ? pkg.name.trim() : 'Pilgrimage package';
+  const slug = typeof pkg?.slug === 'string' && pkg.slug.trim() ? pkg.slug.trim() : '';
+  const url = slug ? origin + '/packages/' + encodeURIComponent(slug) : origin + '/packages';
+  const destinations = Array.isArray(pkg?.destinations)
+    ? pkg.destinations.filter((destination) => typeof destination === 'string' && destination.trim()).join(', ')
+    : '';
+  const duration = typeof pkg?.duration === 'string' ? pkg.duration.trim() : '';
+  const descriptionText = [
+    packageName,
+    duration && `(${duration})`,
+    destinations && `covering ${destinations}`,
+    'Review the itinerary and listed inclusions before sending a booking request.',
+  ].filter(Boolean).join(' ');
+  const description = descriptionText.length <= 160
+    ? descriptionText
+    : descriptionText.slice(0, 159).replace(/\s+\S*$/, '').replace(/[.,;:!?]+$/, '') + '.';
   const packageText = [
-    pkg.name,
-    pkg.slug,
-    pkg.overview,
-    pkg.tagline,
-    ...(pkg.highlights ?? []),
+    packageName,
+    slug,
+    typeof pkg?.overview === 'string' ? pkg.overview : '',
+    typeof pkg?.tagline === 'string' ? pkg.tagline : '',
+    ...(Array.isArray(pkg?.highlights) ? pkg.highlights.filter((highlight) => typeof highlight === 'string') : []),
   ].join(' ').toLowerCase();
-  const packageTitleText = [pkg.name, pkg.slug].join(' ').toLowerCase();
-  const keywordRoute = pkg.destinations?.map((destination) => destination.replace(/\s*\([^)]*\)/g, '').trim()).join('–') || pkg.name;
+  const packageTitleText = [packageName, slug].join(' ').toLowerCase();
+  const keywordRoute = (destinations
+    ? destinations.split(',').map((destination) => destination.replace(/\s*\([^)]*\)/g, '').trim()).join('–')
+    : packageName);
   const isPindDaan = packageText.includes('pind daan');
   const isRudrabhishek = packageText.includes('rudrabhishek');
   const isPanchkroshi = packageText.includes('panchkroshi');
-  const keywordTarget = packageKeywordTargets[pkg.slug];
+  const keywordTarget = packageKeywordTargets[slug];
   const isWeekend = packageTitleText.includes('weekend');
   const isPurvanchalCircuit = packageTitleText.includes('complete-purvanchal');
   const isJyotirlingaCircuit = packageTitleText.includes('jyotirlinga')
@@ -168,7 +220,7 @@ export function getPackageDetailSeo(pkg, image, imageAlt) {
     || packageTitleText.includes('omkareshwar');
   const isShaktipeeth = packageTitleText.includes('shaktipeeth')
     || (packageText.includes('vindhyachal') && packageText.includes('shaktipeeth'));
-  const durationText = duration?.match(/(\d+)\s*Days?\s*\/\s*(\d+)\s*Nights?/i);
+  const durationText = duration.match(/(\d+)\s*Days?\s*\/\s*(\d+)\s*Nights?/i);
   const durationKeyword = durationText ? `${durationText[1]} day` : duration?.toLowerCase();
   const durationPrefix = durationKeyword ? durationKeyword + ' ' : '';
   let primaryKeyword;
@@ -199,30 +251,36 @@ export function getPackageDetailSeo(pkg, image, imageAlt) {
     ...experienceKeywords,
   ].filter((keyword) => keyword !== primaryKeyword).slice(0, 3);
   let previewImage;
-  try {
-    const parsed = new URL(image, origin);
-    if (['http:', 'https:'].includes(parsed.protocol)) previewImage = parsed.href;
-  } catch {
-    // A malformed catalog image should not prevent metadata from rendering.
+  if (typeof image === 'string' && image.trim()) {
+    try {
+      const parsed = new URL(image, origin);
+      if (['http:', 'https:'].includes(parsed.protocol)) previewImage = parsed.href;
+    } catch {
+      // A malformed catalog image should not prevent metadata from rendering.
+    }
   }
   const crumbs = [
     { name: 'Home', item: origin + '/' },
     { name: 'Yatra Packages', item: origin + '/packages' },
-    { name: pkg.name, item: url },
+    { name: packageName, item: url },
   ];
 
   return {
-    title: keywordTarget?.title ?? (pkg.name + (duration ? ' (' + duration + ')' : '') + ' | ' + brand),
-    description: keywordTarget?.description ?? description,
-    heading: keywordTarget?.heading ?? pkg.name,
-    intro: keywordTarget?.intro,
-    faq: keywordTarget?.faq,
+    title: packageName + (duration ? ' (' + duration + ')' : '') + ' | ' + brand,
+    description,
+    heading: packageName,
+    intro: [
+      duration && `This ${duration} itinerary`,
+      destinations && `covers ${destinations}`,
+      'Review the day-by-day plan and listed inclusions, and confirm arrangements for your dates.',
+    ].filter(Boolean).join(' '),
     guideLink: keywordTarget?.guideLink,
     keywords: [primaryKeyword, ...secondaryKeywords],
     image: previewImage ?? home.image,
-    imageAlt: previewImage ? imageAlt : home.imageAlt,
+    imageAlt: previewImage ? imageAlt || packageName : home.imageAlt,
     url,
-    canonical: url,
+    canonical: slug ? url : undefined,
+    robots: slug ? undefined : 'noindex, follow',
     schema: {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
@@ -235,6 +293,7 @@ export function getPackageDetailSeo(pkg, image, imageAlt) {
 
 export function getBlogPostSeo(post) {
   const url = origin + '/blog/' + encodeURIComponent(post.slug);
+  const image = getBlogImage(post);
   const breadcrumb = {
     '@type': 'BreadcrumbList',
     itemListElement: [
@@ -247,14 +306,15 @@ export function getBlogPostSeo(post) {
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.description,
-    image: [new URL(post.image ?? home.image, origin).href],
+    image: [new URL(image.src, origin).href],
     datePublished: post.datePublished,
     dateModified: post.dateModified ?? post.datePublished,
-    author: { '@type': 'Organization', name: brand, url: origin + '/about' },
-    publisher: { '@type': 'Organization', name: brand, url: origin + '/' },
+    author: { '@type': 'Organization', name: post.author, url: origin + '/about' },
+    publisher: { '@type': 'Organization', '@id': origin + '/#agency', name: brand, url: origin + '/', telephone: '+916391123302' },
     articleSection: post.category,
     keywords: [post.primaryKeyword, ...post.secondaryKeywords].join(', '),
-    inLanguage: 'en',
+    inLanguage: 'en-IN',
+    wordCount: post.wordCount,
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
   };
 
@@ -262,8 +322,8 @@ export function getBlogPostSeo(post) {
     title: post.seoTitle,
     description: post.description,
     keywords: [post.primaryKeyword, ...post.secondaryKeywords],
-    image: post.image ?? home.image,
-    imageAlt: post.imageAlt ?? home.imageAlt,
+    image: image.src,
+    imageAlt: image.alt,
     url,
     canonical: url,
     openGraphType: 'article',

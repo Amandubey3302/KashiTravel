@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Filter, Sparkles, SlidersHorizontal, RefreshCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import client from '../../api/client';
+import usePackageAvailability from '../../api/usePackageAvailability';
 import PackageCard from '../../components/common/PackageCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { getPackagePage } from '../../seo';
@@ -20,18 +21,23 @@ const pageSize = 9;
 const paginationClass = 'flex items-center space-x-1 px-5 py-2.5 rounded-xl font-bold text-sm shadow-md bg-maroon-800 text-gold-200 hover:bg-maroon-900';
 
 export default function PackagesPage() {
-  const [packages, setPackages] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search')?.trim() ?? '';
   const selectedCategory = searchParams.get('category') || 'All';
   const selectedSort = searchParams.get('sort') || 'default';
   const currentPage = getPackagePage(searchParams);
+  const hasFilters = Boolean(search || selectedCategory !== 'All' || selectedSort !== 'default');
+  const [packages, setPackages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [totalPages, setTotalPages] = useState(1);
   const [retryCount, setRetryCount] = useState(0);
-  const hasFilters = Boolean(search || selectedCategory !== 'All' || selectedSort !== 'default');
+
+  const showPackageError = useCallback(() => {
+    setPackages([]);
+    setError('Unable to load yatra packages. Please try again.');
+  }, []);
+  usePackageAvailability(!loading && packages.length > 0, showPackageError);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -47,6 +53,7 @@ export default function PackagesPage() {
       try {
         const { data } = await client.get('/packages', { params, signal: controller.signal });
         if (controller.signal.aborted) return;
+        if (!Array.isArray(data?.packages)) throw new Error('Invalid package response');
 
         const lastPage = data.totalPages || 1;
         if (currentPage > lastPage) {
@@ -58,13 +65,11 @@ export default function PackagesPage() {
           return;
         }
 
-        setPackages(data.packages ?? []);
+        setPackages(data.packages);
         setTotalPages(lastPage);
-      } catch (error) {
+      } catch {
         if (controller.signal.aborted) return;
-        console.error('Failed to load packages:', error);
-        setError('Unable to load yatra packages. Please try again.');
-        setPackages([]);
+        showPackageError();
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -72,7 +77,7 @@ export default function PackagesPage() {
 
     fetchPackages();
     return () => controller.abort();
-  }, [currentPage, search, selectedCategory, selectedSort, retryCount, setSearchParams]);
+  }, [currentPage, search, selectedCategory, selectedSort, retryCount, setSearchParams, showPackageError]);
 
   function setFilter(key, value) {
     const next = new URLSearchParams(searchParams);
@@ -113,7 +118,7 @@ export default function PackagesPage() {
               <span>Divine Itineraries</span>
             </div>
             <h1 className="font-playfair font-bold text-3xl sm:text-5xl text-white tracking-tight">
-              Kashi Trip Package Options for Varanasi, Ayodhya &amp; Prayagraj
+              Varanasi Tour Packages for Kashi, Ayodhya &amp; Prayagraj
             </h1>
             <p className="text-stone-300 text-sm sm:text-base mt-3 leading-relaxed">
               Browse Kashi yatra packages and Varanasi tour packages, including journeys to Ayodhya and Prayagraj. Compare each available itinerary by route, duration, listed inclusions and price, then review the day-by-day plan and booking request details.
@@ -191,7 +196,7 @@ export default function PackagesPage() {
           <LoadingSpinner text="Loading yatra packages..." />
         ) : error ? (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center max-w-lg mx-auto">
-            <p className="text-red-700 font-medium mb-3">{error}</p>
+            <p role="status" className="text-red-700 font-medium mb-3">{error}</p>
             <button
               onClick={() => setRetryCount((count) => count + 1)}
               className="inline-flex items-center space-x-2 bg-maroon-700 text-white px-4 py-2 rounded-lg text-xs font-semibold"

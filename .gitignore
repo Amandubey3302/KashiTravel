@@ -4,3 +4,4 @@ dist/
 build/
 .DS_Store
 backend/data/
+frontend/src/data/generated/

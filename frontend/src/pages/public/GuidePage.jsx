@@ -101,9 +101,9 @@ export default function GuidePage() {
                   <span className="text-xs font-bold text-gold-800 uppercase tracking-wider block">
                     {aarti.label}
                   </span>
-                  <h4 className="font-playfair font-bold text-lg text-maroon-900 mt-1 mb-2">
+                  <h3 className="font-playfair font-bold text-lg text-maroon-900 mt-1 mb-2">
                     {aarti.name}
-                  </h4>
+                  </h3>
                   <p className="text-xs text-stone-600 leading-relaxed">
                     {aarti.desc}
                   </p>

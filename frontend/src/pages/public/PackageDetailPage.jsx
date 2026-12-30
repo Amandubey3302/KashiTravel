@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   Clock,
@@ -20,6 +20,7 @@ import {
   Heart
 } from 'lucide-react';
 import client from '../../api/client';
+import usePackageAvailability from '../../api/usePackageAvailability';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { getPackageGalleryImages, getPackageImageAlt, getResponsiveImageSrcSet, FALLBACK_IMAGE } from '../../utils/imageHelper';
 import PageSeo from '../../components/common/PageSeo';
@@ -34,6 +35,7 @@ const missingPackageSeo = {
 const unavailablePackageSeo = {
   title: 'Yatra Package Temporarily Unavailable | Make You Kashi Trip',
   description: 'The yatra itinerary could not be loaded. Please try again.',
+  robots: 'noindex, follow',
 };
 
 export default function PackageDetailPage() {
@@ -45,6 +47,8 @@ function PackageDetails({ slug }) {
   const [result, setResult] = useState({ status: 'loading' });
   const [retryCount, setRetryCount] = useState(0);
   const { status, pkg } = result;
+  const showPackageError = useCallback(() => setResult({ status: 'error' }), []);
+  usePackageAvailability(status === 'ready', showPackageError);
   const images = useMemo(() => getPackageGalleryImages(pkg), [pkg]);
   const seo = useMemo(() => (pkg
     ? getPackageDetailSeo(pkg, images[0], getPackageImageAlt(images[0], pkg.name))
@@ -82,7 +86,7 @@ function PackageDetails({ slug }) {
       try {
         const { data } = await client.get('/packages/' + encodeURIComponent(slug), { signal: controller.signal });
         if (controller.signal.aborted) return;
-        setResult(data.package ? { status: 'ready', pkg: data.package } : { status: 'error' });
+        setResult(data?.package?.slug ? { status: 'ready', pkg: data.package } : { status: 'error' });
       } catch (error) {
         if (controller.signal.aborted) return;
         setResult({ status: error.response?.status === 404 ? 'missing' : 'error' });
@@ -100,6 +104,7 @@ function PackageDetails({ slug }) {
   if (status === 'loading') {
     return (
       <div className="min-h-screen bg-[#FAF7F2] py-20">
+        <h1 className="sr-only">Yatra Package Details</h1>
         <LoadingSpinner text="Retrieving Sacred Itinerary Details..." />
       </div>
     );
@@ -397,15 +402,6 @@ function PackageDetails({ slug }) {
               <p className="text-stone-700 leading-relaxed text-sm sm:text-base">
                 {pkg.overview || 'Review the destinations, itinerary and package details below before sending a booking request.'}
               </p>
-
-              {seo?.faq && (
-                <div className="mt-5 border-t border-gold-100 pt-4">
-                  <h3 className="font-semibold text-maroon-900 mb-2">
-                    Is a Varanasi to Ayodhya one day tour package available?
-                  </h3>
-                  <p className="text-stone-600 text-sm leading-relaxed">{seo.faq}</p>
-                </div>
-              )}
 
               {/* Quick Specs Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-6 border-t border-gold-100 text-xs sm:text-sm">

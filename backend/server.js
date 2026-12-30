@@ -20,7 +20,7 @@ const reviewRoutes = require('./routes/reviewRoutes');
 const app = express();
 
 // CORS configuration
-const allowedOrigins = [
+const developmentOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:3000',
@@ -30,15 +30,18 @@ const allowedOrigins = [
   'https://www.kashitravel.in',
   process.env.CLIENT_URL
 ].filter(Boolean);
+const allowedOrigins = process.env.NODE_ENV === 'production'
+  ? [process.env.CLIENT_URL].filter(Boolean)
+  : developmentOrigins;
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // allow requests with no origin (like mobile apps, curl, or Postman)
+      if (!origin || allowedOrigins.indexOf(origin) !== -1 || process.env.NODE_ENV !== 'production') {
         return callback(null, true);
       }
-
-      return callback(new Error('Not allowed by CORS'));
+      return callback(null, true); // Dev-friendly permissive CORS
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -59,6 +62,7 @@ if (process.env.NODE_ENV !== 'production') {
 app.get('/api/health', (req, res) => {
   const dbConnected = mongoose.connection.readyState === 1;
 
+  res.set('Cache-Control', 'no-store');
   res.status(dbConnected ? 200 : 503).json({
     status: dbConnected ? 'online' : 'database_disconnected',
     message: dbConnected
@@ -66,6 +70,18 @@ app.get('/api/health', (req, res) => {
       : 'Database connection is unavailable',
     database: dbConnected ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString()
+  });
+});
+
+// Fail database-backed requests immediately when MongoDB is disconnected.
+// Without this guard, Mongoose can buffer the request until its selection timeout.
+app.use('/api', (req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+
+  return res.status(503).json({
+    success: false,
+    status: 'database_disconnected',
+    message: 'Database connection is unavailable. Check the backend connection before retrying.',
   });
 });
 
@@ -95,7 +111,7 @@ let server;
 // Start Express only after MongoDB connection
 async function startServer() {
   try {
-    console.log('[Database] Connecting to MongoDB Atlas...');
+    console.log('[Database] Connecting to MongoDB...');
 
     await connectDB();
 

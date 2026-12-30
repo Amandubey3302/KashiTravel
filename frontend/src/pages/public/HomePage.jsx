@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Compass,
@@ -16,35 +16,53 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import client from '../../api/client';
+import usePackageAvailability from '../../api/usePackageAvailability';
 import PackageCard from '../../components/common/PackageCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import InquiryModal from '../../components/common/InquiryModal';
+import LatestGuides from '../../components/blog/LatestGuides';
 import { getResponsiveImageSrcSet } from '../../utils/imageHelper';
 
 export default function HomePage() {
   const [featuredPackages, setFeaturedPackages] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [packageError, setPackageError] = useState(false);
+  const [packageRetry, setPackageRetry] = useState(0);
   const [searchDestination, setSearchDestination] = useState('');
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const pkgRes = await client.get('/packages?featured=true');
-
-        if (pkgRes.data && Array.isArray(pkgRes.data.packages)) {
-          setFeaturedPackages(pkgRes.data.packages);
-        }
-      } catch (err) {
-        console.error('Failed to fetch home data:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
+  const showPackageError = useCallback(() => {
+    setFeaturedPackages([]);
+    setPackageError(true);
   }, []);
+  usePackageAvailability(!loading && featuredPackages.length > 0, showPackageError);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadFeaturedPackages() {
+      setLoading(true);
+      setPackageError(false);
+      try {
+        const { data } = await client.get('/packages', {
+          params: { featured: true },
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(data?.packages)) throw new Error('Invalid package response');
+        setFeaturedPackages(data.packages);
+      } catch {
+        if (controller.signal.aborted) return;
+        showPackageError();
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    loadFeaturedPackages();
+    return () => controller.abort();
+  }, [packageRetry, showPackageError]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -57,14 +75,14 @@ export default function HomePage() {
 
   const experiences = [
     {
-      title: 'Maha Ganga Aarti at Dashashwamedh',
-      description: 'Witness the synchronized multi-tiered brass lamp ritual invoking Mother Ganga from exclusive private bajra boats.',
+      title: 'Ganga Aarti at Dashashwamedh',
+      description: 'Learn about the evening Ganga Aarti at Dashashwamedh Ghat and check current viewing and riverfront arrangements before your visit.',
       image: '/images/assi-ghat-ganga-aarti-480.webp',
       tag: 'Sacred Ritual'
     },
     {
-      title: 'Subah-e-Banaras Dawn Boat Odyssey',
-      description: 'Experience holy chants, sitar ragas, and Vedic Surya Namaskar as the sun ascends across 84 ancient stone ghats.',
+      title: 'Sunrise Boat Ride on the Ganga',
+      description: 'See Varanasi’s riverfront from the water. Confirm the departure point, timing and boat arrangements for your travel date.',
       image: '/images/assi-ghat-800.webp',
       tag: 'Dawn Awakening'
     },
@@ -75,8 +93,8 @@ export default function HomePage() {
       tag: 'Temple Visit'
     },
     {
-      title: 'Ayodhya Shri Ram Janmabhoomi Darshan',
-      description: 'Experience divine tranquility at the newly consecrated grand temple of Maryada Purushottam Shri Ram Lalla.',
+      title: 'Shri Ram Mandir in Ayodhya',
+      description: 'Plan an Ayodhya temple visit and check current visitor guidance before travelling.',
       image: '/images/ayodhya-ram-mandir-800.webp',
       tag: 'Ramayana Circuit'
     }
@@ -173,7 +191,7 @@ export default function HomePage() {
       {/* FEATURED YATRA PACKAGES (FETCHED FROM BACKEND API) */}
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-100/70 px-3 py-1 rounded-full mb-3 border border-saffron-300/40">
+          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-saffron-800 bg-saffron-100/70 px-3 py-1 rounded-full mb-3 border border-saffron-300/40">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Divine Circuits</span>
           </div>
@@ -181,13 +199,24 @@ export default function HomePage() {
             Featured Sacred Yatra Packages
           </h2>
           <p className="text-stone-600 text-sm sm:text-base mt-3">
-            Handcrafted spiritual journeys across holy shrines, sacred rivers, and Jyotirlingas with pure Satvik arrangements.
+            Browse featured itineraries by destination, duration and listed inclusions, then open a package page to review its details.
           </p>
         </div>
 
         {/* Dynamic packages list */}
         {loading ? (
           <LoadingSpinner text="Fetching Featured Pilgrimages from Kashi Desk..." />
+        ) : packageError ? (
+          <div className="bg-white rounded-2xl p-8 text-center border border-gold-200 max-w-md mx-auto shadow-sm">
+            <p role="status" className="text-sm text-stone-700 mb-4">Unable to load featured packages.</p>
+            <button
+              type="button"
+              onClick={() => setPackageRetry((count) => count + 1)}
+              className="bg-maroon-700 text-gold-200 px-5 py-2.5 rounded-lg text-sm font-semibold"
+            >
+              Try again
+            </button>
+          </div>
         ) : featuredPackages.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {featuredPackages.map((pkg) => (
@@ -286,7 +315,7 @@ export default function HomePage() {
       <section className="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div>
-            <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-saffron-700 bg-saffron-100/70 px-3 py-1 rounded-full mb-3 border border-saffron-300/40">
+            <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-saffron-800 bg-saffron-100/70 px-3 py-1 rounded-full mb-3 border border-saffron-300/40">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Kashi Yatra Planning</span>
             </div>
@@ -303,9 +332,9 @@ export default function HomePage() {
                   <Sparkles className="w-5 h-5 text-gold-600" />
                 </div>
                 <div>
-                  <h4 className="font-playfair font-bold text-base text-maroon-900">
+                  <h3 className="font-playfair font-bold text-base text-maroon-900">
                     Kashi Vishwanath Darshan Planning
-                  </h4>
+                  </h3>
                   <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
                     Darshan arrangements and temple access can change. Check current temple guidance and confirm what is included in your selected itinerary.
                   </p>
@@ -317,9 +346,9 @@ export default function HomePage() {
                   <HeartHandshake className="w-5 h-5 text-gold-600" />
                 </div>
                 <div>
-                  <h4 className="font-playfair font-bold text-base text-maroon-900">
+                  <h3 className="font-playfair font-bold text-base text-maroon-900">
                     Rituals &amp; Local Experiences
-                  </h4>
+                  </h3>
                   <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
                     Explore the experiences listed for each package, including temple visits, riverfront activities and rituals where specified.
                   </p>
@@ -331,9 +360,9 @@ export default function HomePage() {
                   <CheckCircle className="w-5 h-5 text-gold-600" />
                 </div>
                 <div>
-                  <h4 className="font-playfair font-bold text-base text-maroon-900">
+                  <h3 className="font-playfair font-bold text-base text-maroon-900">
                     Itinerary Details Before You Book
-                  </h4>
+                  </h3>
                   <p className="text-xs sm:text-sm text-stone-600 mt-0.5">
                     Review package inclusions and exclusions, travel dates, pickup and drop details, and listed accommodation before sending a request.
                   </p>
@@ -384,6 +413,7 @@ export default function HomePage() {
       </section>
 
       {/* QUICK INQUIRY CALL-TO-ACTION */}
+      <LatestGuides />
       <section className="bg-gradient-to-r from-maroon-900 via-maroon-800 to-maroon-950 py-14 border-y-2 border-gold-500">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-cream-100 space-y-6">
           <h3 className="font-playfair font-bold text-3xl sm:text-4xl text-gold-200">

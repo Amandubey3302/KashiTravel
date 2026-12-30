@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, Send, CheckCircle2, Sparkles, MessageSquare, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import client from '../../api/client';
 
 export default function ContactPage() {
@@ -87,6 +88,10 @@ export default function ContactPage() {
             <p className="text-stone-300 text-sm sm:text-base mt-3 leading-relaxed">
               Ask about Varanasi tour packages, Kashi Vishwanath darshan planning, Ganga Aarti experiences or a custom multi-destination itinerary.
             </p>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-gold-200">
+              <Link to="/packages" className="underline underline-offset-4">Compare current package itineraries</Link>
+              <Link to="/guide" className="underline underline-offset-4">Read the darshan planning guide</Link>
+            </div>
           </div>
         </div>
       </div>
@@ -106,9 +111,9 @@ export default function ContactPage() {
                     <MapPin className="w-5 h-5 text-saffron-600" />
                   </div>
                   <div>
-                    <h5 className="font-bold text-maroon-950">Address in Kashi</h5>
+                    <h5 className="font-bold text-maroon-950">Varanasi Service Area</h5>
                     <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
-                      Ravidrapuri near smile dental, Varanasi, 221010, Uttar Pradesh
+                      Varanasi and nearby pilgrimage destinations. The mailing location is not a walk-in office; please contact us to plan your itinerary and pickup.
                     </p>
                   </div>
                 </div>
@@ -134,8 +139,8 @@ export default function ContactPage() {
                   <div>
                     <h5 className="font-bold text-maroon-950">Email Inquiries</h5>
                     <p className="text-xs text-stone-600 mt-0.5">
-                      <a href="mailto:makeyourkashitrip@gmail.com" className="hover:underline">
-                        makeyourkashitrip@gmail.com
+                      <a href="mailto:makeyourkashitrip9@gmail.com" className="hover:underline">
+                        makeyourkashitrip9@gmail.com
                       </a>
                     </p>
                   </div>

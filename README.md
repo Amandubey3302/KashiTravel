@@ -15,7 +15,7 @@ kashi/
 │   ├── models/                      # Admin, Package, Booking, Inquiry, Review
 │   ├── routes/                      # Express route endpoints
 │   ├── .env                         # Server environment configuration
-│   ├── seedAdmin.js                 # Creates makeyourkashitrip@gmail.com
+│   ├── seedAdmin.js                 # Creates or updates the admin from environment values
 │   ├── seedPackages.js              # Seeds 15 authentic spiritual packages
 │   ├── seedReviews.js               # Seeds verified pilgrim testimonials
 │   └── server.js                    # Express HTTP server entrypoint
@@ -56,12 +56,11 @@ cd backend
 # Install dependencies (if not already installed)
 npm install
 
-# Seed Admin Account, 15 Packages, and Reviews in one command:
-npm run seed
-
 # Start development server:
 npm run dev
 ```
+- Development uses local MongoDB at `mongodb://127.0.0.1:27017/makeyoukashitrip` by default. Use `DEV_MONGO_URI` to point development at another database.
+- If the local catalogue is empty, set `MONGO_URI` to your development database before running `npm run seed:packages`.
 - **Backend API URL**: `http://localhost:5000`
 - **Health Check**: `http://localhost:5000/api/health`
 
@@ -83,17 +82,18 @@ npm run dev
 
 ---
 
-### Package detail metadata in production builds
+### Public page metadata in production builds
 
-Set PACKAGE_SEO_API_URL to the public catalog API base, including /api, before running npm run build in frontend. Vite writes HTML with each package’s title, canonical, sharing tags, and breadcrumb markup so they are visible before JavaScript runs. Use the same catalog as the frontend and rebuild after catalog changes. Without this setting, detail pages resolve their metadata from the live API in the browser.
+Package cards and itineraries load from the backend API at runtime. The frontend uses `/api` by default, and Vite forwards it to the local backend in dev and preview.
 
-## 🔐 Admin Access & Credentials
+Set `PACKAGE_SEO_API_URL` to the catalogue API base, including `/api`, to generate package detail metadata and sitemap entries during the frontend build. With the default `/api` runtime configuration, a plain `npm run build` works with the backend stopped. See the [publishing guide](docs/seo/blog-publishing-guide.md) for hosting existing and newly added package URLs.
+
+## 🔐 Admin Access
 
 The admin portal is **hidden from the public website navigation** and can only be accessed by manually typing the URL:
 
 - **Admin Login URL**: `http://localhost:5173/admin/login`
-- **Email**: `makeyourkashitrip@gmail.com`
-- **Password**: `kashi@2026`
+- Set `JWT_SECRET` to a random value of at least 32 characters, and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`. Then run `npm run seed:admin` from `backend/`. Use a unique admin password with at least 12 characters. The seed script does not print it.
 
 Once authenticated, you will be redirected to `http://localhost:5173/admin/dashboard` where you can:
 1. **View Real-Time Metrics**: Total Bookings, Pending Requests, Confirmed Yatras, Active Packages, Inquiries count, and Total Revenue.

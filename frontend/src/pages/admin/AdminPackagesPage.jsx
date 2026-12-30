@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Plus,
   Trash2,
@@ -12,6 +12,7 @@ import {
   Eye
 } from 'lucide-react';
 import client from '../../api/client';
+import usePackageAvailability from '../../api/usePackageAvailability';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { getPackageImage, FALLBACK_IMAGE } from '../../utils/imageHelper';
 
@@ -21,6 +22,7 @@ export default function AdminPackagesPage() {
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [refreshCount, setRefreshCount] = useState(0);
 
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
@@ -52,25 +54,47 @@ export default function AdminPackagesPage() {
   const [formData, setFormData] = useState(initialFormState);
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchPackages = async () => {
-    try {
-      setLoading(true);
-      setError('');
-      const res = await client.get('/packages');
-      if (res.data && res.data.packages) {
-        setPackages(res.data.packages);
-      }
-    } catch (err) {
-      setError('Failed to fetch packages from API.');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const showPackageError = useCallback(() => {
+    setPackages([]);
+    setError('Failed to fetch packages from API.');
+  }, []);
+  usePackageAvailability(!loading && packages.length > 0, showPackageError);
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchPackages() {
+      try {
+        setLoading(true);
+        setError('');
+        const records = new Map();
+        let lastPage = 1;
+        for (let page = 1; page <= lastPage; page += 1) {
+          const { data } = await client.get('/packages', {
+            params: { page, limit: 100 },
+            signal: controller.signal,
+          });
+          if (controller.signal.aborted) return;
+          if (!Array.isArray(data?.packages) || !Number.isSafeInteger(data.totalPages)) {
+            throw new Error('Invalid package response');
+          }
+          for (const pkg of data.packages) records.set(pkg._id, pkg);
+          lastPage = data.totalPages;
+        }
+        setPackages([...records.values()]);
+      } catch {
+        if (controller.signal.aborted) return;
+        showPackageError();
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
     fetchPackages();
-  }, []);
+    return () => controller.abort();
+  }, [refreshCount, showPackageError]);
+
+  const refreshPackages = () => setRefreshCount((count) => count + 1);
 
   const openAddModal = () => {
     setIsEditing(false);
@@ -195,7 +219,7 @@ export default function AdminPackagesPage() {
       }
 
       setModalOpen(false);
-      fetchPackages();
+      refreshPackages();
       setTimeout(() => setSuccessMsg(''), 4000);
     } catch (err) {
       console.error('Save package error:', err);
@@ -213,7 +237,7 @@ export default function AdminPackagesPage() {
     try {
       await client.delete(`/packages/${id}`);
       setSuccessMsg(`Package "${name}" deleted successfully.`);
-      fetchPackages();
+      refreshPackages();
       setTimeout(() => setSuccessMsg(''), 4000);
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to delete package.');
@@ -242,7 +266,7 @@ export default function AdminPackagesPage() {
 
         <div className="flex items-center space-x-3">
           <button
-            onClick={fetchPackages}
+            onClick={refreshPackages}
             className="p-2.5 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 transition-colors"
             title="Refresh"
           >

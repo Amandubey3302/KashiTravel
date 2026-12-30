@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// Base API URL with environment variable fallback
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+// Use the current origin by default. Vite proxies /api to the local backend in
+// development, while production serves the API from the same domain.
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 const client = axios.create({
   baseURL: API_BASE_URL,

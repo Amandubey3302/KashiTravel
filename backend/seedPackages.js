@@ -922,17 +922,18 @@ const seedPackages = async () => {
     await mongoose.connect(mongoUri);
     console.log('[Seed] Connected to MongoDB for Package Seeding...');
 
-    // Clear existing packages
-    await Package.deleteMany({});
-    console.log('[Seed] Cleared existing packages.');
-
-    // Insert 15 packages
-    const createdPackages = await Package.insertMany(packagesData);
-    console.log(`[Seed Success] Successfully seeded ${createdPackages.length} real spiritual packages!`);
-
-    createdPackages.forEach((pkg, index) => {
-      console.log(`  ${index + 1}. [${pkg.category}] ${pkg.name} (${pkg.duration}) - Slug: ${pkg.slug}`);
-    });
+    // Restore missing catalog entries without replacing or modifying existing packages.
+    const operations = packagesData.map((pkg) => ({
+      updateOne: {
+        filter: { slug: pkg.slug },
+        update: { $setOnInsert: pkg },
+        upsert: true
+      }
+    }));
+    const result = await Package.bulkWrite(operations, { ordered: true });
+    const totalPackages = await Package.countDocuments();
+    console.log(`[Seed Success] Inserted ${result.upsertedCount} missing packages; left existing packages unchanged.`);
+    console.log(`[Seed] Catalog now contains ${totalPackages} packages.`);
 
     process.exit(0);
   } catch (error) {

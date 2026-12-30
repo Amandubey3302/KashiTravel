@@ -6,9 +6,12 @@ const jwt = require('jsonwebtoken');
 
 // Generate JWT token
 const generateToken = (id) => {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+    throw new Error('Set JWT_SECRET to a random value with at least 32 characters before issuing admin tokens.');
+  }
   return jwt.sign(
     { id },
-    process.env.JWT_SECRET || 'kashi_divine_blessing_secret_key_2026_spiritual_journey',
+    process.env.JWT_SECRET,
     {
       expiresIn: process.env.JWT_EXPIRE || '7d'
     }

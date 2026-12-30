@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 import { X, Sparkles } from 'lucide-react';
+import { useMatch } from 'react-router-dom';
+import { getBlogPost } from '../../data/blogPosts';
+import { blogEvent } from '../../lib/blogAnalytics';
+import { getBlogWhatsAppUrl } from '../../lib/blogContact';
 
 export default function WhatsAppButton() {
   const [showTooltip, setShowTooltip] = useState(false);
-  const whatsappUrl = 'https://wa.me/6391123302?text=Namaste%20Make%20You%20Kashi%20Trip,%20I%20want%20to%20inquire%20about%20a%20tour%20package.';
+  const match = useMatch('/blog/:slug');
+  const post = getBlogPost(match?.params.slug);
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex items-center space-x-3 pointer-events-auto">
@@ -24,10 +29,11 @@ export default function WhatsAppButton() {
 
       {/* Floating Action Button */}
       <a
-        href={whatsappUrl}
+        href={getBlogWhatsAppUrl(post)}
         target="_blank"
         rel="noopener noreferrer"
         onMouseEnter={() => setShowTooltip(true)}
+        onClick={() => { if (post) blogEvent('blog_whatsapp_click', post.slug, { placement: 'floating' }); }}
         className="w-14 h-14 rounded-full flex items-center justify-center shadow-2xl hover:scale-110 transition-all duration-300 relative group"
         style={{ backgroundColor: '#25D366' }}
         aria-label="Chat on WhatsApp (+91 63911 23302)"
