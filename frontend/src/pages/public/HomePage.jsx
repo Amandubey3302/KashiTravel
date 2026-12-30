@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Compass,
@@ -16,37 +16,53 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import client from '../../api/client';
+import usePackageAvailability from '../../api/usePackageAvailability';
 import PackageCard from '../../components/common/PackageCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import InquiryModal from '../../components/common/InquiryModal';
 import LatestGuides from '../../components/blog/LatestGuides';
 import { getResponsiveImageSrcSet } from '../../utils/imageHelper';
 
-export default function HomePage({ initialPackages = null } = {}) {
-  const hasInitialPackages = Array.isArray(initialPackages);
-  const [featuredPackages, setFeaturedPackages] = useState(() => initialPackages ?? []);
-  const [loading, setLoading] = useState(!hasInitialPackages);
+export default function HomePage() {
+  const [featuredPackages, setFeaturedPackages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [packageError, setPackageError] = useState(false);
+  const [packageRetry, setPackageRetry] = useState(0);
   const [searchDestination, setSearchDestination] = useState('');
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const pkgRes = await client.get('/packages?featured=true');
-
-        if (pkgRes.data && Array.isArray(pkgRes.data.packages)) {
-          setFeaturedPackages(pkgRes.data.packages);
-        }
-      } catch (err) {
-        console.error('Failed to fetch home data:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
+  const showPackageError = useCallback(() => {
+    setFeaturedPackages([]);
+    setPackageError(true);
   }, []);
+  usePackageAvailability(!loading && featuredPackages.length > 0, showPackageError);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadFeaturedPackages() {
+      setLoading(true);
+      setPackageError(false);
+      try {
+        const { data } = await client.get('/packages', {
+          params: { featured: true },
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(data?.packages)) throw new Error('Invalid package response');
+        setFeaturedPackages(data.packages);
+      } catch {
+        if (controller.signal.aborted) return;
+        showPackageError();
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    loadFeaturedPackages();
+    return () => controller.abort();
+  }, [packageRetry, showPackageError]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -190,6 +206,17 @@ export default function HomePage({ initialPackages = null } = {}) {
         {/* Dynamic packages list */}
         {loading ? (
           <LoadingSpinner text="Fetching Featured Pilgrimages from Kashi Desk..." />
+        ) : packageError ? (
+          <div className="bg-white rounded-2xl p-8 text-center border border-gold-200 max-w-md mx-auto shadow-sm">
+            <p role="status" className="text-sm text-stone-700 mb-4">Unable to load featured packages.</p>
+            <button
+              type="button"
+              onClick={() => setPackageRetry((count) => count + 1)}
+              className="bg-maroon-700 text-gold-200 px-5 py-2.5 rounded-lg text-sm font-semibold"
+            >
+              Try again
+            </button>
+          </div>
         ) : featuredPackages.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {featuredPackages.map((pkg) => (

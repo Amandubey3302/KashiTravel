@@ -9,6 +9,9 @@ const dist = new URL('../dist/', import.meta.url);
 const seoDocs = new URL('../../docs/seo/', import.meta.url);
 const seen = { titles: new Set(), descriptions: new Set(), keywords: new Set(), slugs: new Set(), firstParagraphs: new Set() };
 const sitemap = await readFile(new URL('sitemap.xml', dist), 'utf8');
+const packageSitemap = sitemap.includes('<loc>' + origin + '/packages/')
+  ? sitemap
+  : await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
 const html404 = await readFile(new URL('blog-404.html', dist), 'utf8');
 const sitePages = new Set(['/', '/blog', '/packages', '/experiences', '/guide', '/contact', '/about']);
 const knownPosts = new Set(blogPosts.map(({ slug }) => slug));
@@ -32,7 +35,7 @@ function unique(group, key) {
 async function checkPackage(slug) {
   if (checkedPackages.has(slug)) return;
   assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-  assert(sitemap.includes('<loc>' + origin + '/packages/' + slug + '</loc>'), 'Package missing from the site sitemap: ' + slug);
+  assert(packageSitemap.includes('<loc>' + origin + '/packages/' + slug + '</loc>'), 'Package missing from the site sitemap: ' + slug);
   if (process.env.PACKAGE_SEO_API_URL) {
     const response = await fetch(process.env.PACKAGE_SEO_API_URL.replace(/\/$/, '') + '/packages/' + slug,
       { signal: AbortSignal.timeout(10000) });

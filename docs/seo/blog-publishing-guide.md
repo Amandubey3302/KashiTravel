@@ -8,7 +8,7 @@ Use `draft` for work that should stay out of the compiled listing, static routes
 
 The Markdown files are the editorial source. The compile script validates them and creates the ignored build inputs in `frontend/src/data/generated`. Restart the dev process after editing Markdown to recompile and refresh page metadata. The admin retains its existing package and enquiry controls. Blog changes are reviewed in Git with the rest of the site.
 
-The production build prerenders the homepage, package catalogue, every live package detail, the blog index and all published guides. It uses the package catalogue API to keep package detail HTML and the sitemap in sync. `PACKAGE_SEO_API_URL` is required for a production build; the build stops if the catalogue cannot be read.
+The build prerenders the homepage, catalogue layout, blog index and published guides. Package cards and itineraries load from the backend API in the browser. Set `PACKAGE_SEO_API_URL` to generate package metadata pages and sitemap entries for a release. When that URL is configured, the build stops if it cannot read the catalogue.
 
 ## Local review
 
@@ -51,7 +51,7 @@ location ~ ^(/packages/[a-z0-9_-]+)/$ {
 }
 
 location ~ ^/packages/[a-z0-9_-]+$ {
-    try_files $uri/index.html =404;
+    try_files $uri/index.html /package-shell.html;
 }
 
 location /packages/ {
@@ -86,7 +86,7 @@ location ~ ^/admin(?:/|$) {
 }
 ```
 
-Check the existing host’s location precedence before adding these rules. The trailing slash variant redirects to the canonical route. The unknown slug must return 404 with the generated blog error HTML. The admin location applies to frontend HTML. Keep any immutable cache policy scoped to fingerprinted files under `/assets/`. Refresh HTML, the sitemap and robots according to the host’s normal release policy.
+Check the existing host’s location precedence before adding these rules. The trailing slash variant redirects to the canonical route. The package shell lets newly published packages open before the next SEO build. The package API returns 404 for a missing package and the browser shows the package not found page. Unknown blog slugs return 404 with the generated blog error HTML. The admin location applies to frontend HTML. Keep any immutable cache policy scoped to fingerprinted files under `/assets/`. Refresh HTML, the sitemap and robots according to the host’s normal release policy.
 
 After an authorised deploy, check the public paths with JavaScript disabled and verify the sitemap and the unknown article response. GTM uses the existing `dataLayer`. The blog pushes `blog_whatsapp_click`, `blog_package_click`, `blog_contact_click`, `blog_share` and `blog_calculator_use` with the article slug and limited action labels. Report collection requires matching tags/triggers in the existing GTM container.
 
@@ -94,5 +94,5 @@ After an authorised deploy, check the public paths with JavaScript disabled and 
 
 - Keep `makeyoukashitrip.com` as the canonical site. Configure `kashitravel.in` and `www.kashitravel.in` to 301 redirect to the matching path and query on `https://makeyoukashitrip.com`, and stop serving a separate self-domain sitemap on the secondary domain.
 - The verified Google Business Profile is a service-area business. Hide the mailing location from customers and keep the profile's service area and website aligned with the public site.
-- Check `/` and `/packages` with JavaScript disabled. Confirm every sitemap package URL returns its own prerendered page, `/sitemap.xml` is XML, `/robots.txt` is plain text, and an unknown package URL returns 404.
+- Check `/` and `/packages` with JavaScript disabled. Confirm every sitemap package URL has its own metadata, `/sitemap.xml` is XML and `/robots.txt` is plain text. With JavaScript enabled, verify a valid package loads and an unknown package displays the not found page.
 - Inspect canonical selection and request indexing for priority pages in Search Console after release. Crawl and ranking dates are not guaranteed.

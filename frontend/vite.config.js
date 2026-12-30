@@ -24,32 +24,21 @@ function setPageSeo(html, requestUrl, detailSeo) {
   return html.replace(seoBlock, ['<!-- page-seo -->', ...lines, '<!-- /page-seo -->'].join('\n    '));
 }
 
-function setPageBootstrap(html, data = {}) {
-  const json = JSON.stringify(data)
-    .replaceAll('<', '\\u003c')
-    .replaceAll('>', '\\u003e')
-    .replaceAll('&', '\\u0026')
-    .replaceAll('\u2028', '\\u2028')
-    .replaceAll('\u2029', '\\u2029');
-  return html.replace('<!-- page-bootstrap -->', `<script id="page-bootstrap" type="application/json">${json}</script>`);
-}
-
-function renderPageHtml(html, path, pageData, renderPage, detailSeo) {
+function renderPageHtml(html, path, renderPage, detailSeo) {
   const withSeo = setPageSeo(html, path, detailSeo);
-  const withData = setPageBootstrap(withSeo, pageData);
-  const body = renderPage(path, pageData);
-  return withData.replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
+  const body = renderPage(path);
+  return withSeo.replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
 }
 
 function resolveSeoRoute(requestUrl) {
   const { pathname } = new URL(requestUrl, 'http://localhost');
   const path = pathname.replace(/\/+$/, '') || '/';
   if (path === '/' || path === '/packages') {
-    return { path, kind: path === '/' ? 'home' : 'packages', redirect: path !== pathname && path !== '/' };
+    return { path, redirect: path !== pathname && path !== '/' };
   }
   const match = path.match(/^\/packages\/([a-z0-9_-]+)$/i);
   if (!match) return null;
-  return { path, kind: 'package', slug: match[1], redirect: path !== pathname };
+  return { path, redirect: path !== pathname };
 }
 
 function resolveBlogRoute(requestUrl) {
@@ -92,7 +81,7 @@ function blogMiddleware(getPage) {
   };
 }
 
-async function getBuildPackages(apiBase, timeoutMs = 15000) {
+async function getBuildPackages(apiBase) {
   const packages = new Map();
   let totalPages;
   let totalPackages;
@@ -100,7 +89,7 @@ async function getBuildPackages(apiBase, timeoutMs = 15000) {
     const url = new URL(apiBase.replace(/\/+$/, '') + '/packages');
     url.searchParams.set('page', String(page));
     url.searchParams.set('limit', '100');
-    const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error('Package SEO build API returned HTTP ' + response.status);
     const data = await response.json();
     totalPages ??= data.totalPages;
@@ -120,57 +109,6 @@ async function getBuildPackages(apiBase, timeoutMs = 15000) {
   }
   if (packages.size !== totalPackages) throw new Error('Incomplete package catalog during the SEO build');
   return packages.values();
-}
-
-function publicPackage(pkg) {
-  const fields = [
-    '_id', 'name', 'slug', 'tagline', 'duration', 'destinations', 'price', 'itinerary',
-    'included', 'excluded', 'images', 'featured', 'category', 'type', 'overview',
-    'highlights', 'pickupDrop', 'bestTimeToVisit', 'updatedAt',
-  ];
-  return Object.fromEntries(fields.filter((field) => pkg[field] !== undefined).map((field) => [field, pkg[field]]));
-}
-
-function publicPackageCard(pkg) {
-  const fields = [
-    '_id', 'name', 'slug', 'tagline', 'duration', 'destinations', 'price', 'images',
-    'featured', 'category', 'type', 'overview', 'highlights',
-  ];
-  return Object.fromEntries(fields.filter((field) => pkg[field] !== undefined).map((field) => [field, pkg[field]]));
-}
-
-function pageDataForRoute(route, packages) {
-  if (route.kind === 'home') {
-    return { featuredPackages: packages.filter((pkg) => pkg.featured).slice(0, 6).map(publicPackageCard) };
-  }
-  if (route.kind === 'packages') {
-    const pageSize = 9;
-    return {
-      packages: packages.slice(0, pageSize).map(publicPackageCard),
-      totalPages: Math.max(1, Math.ceil(packages.length / pageSize)),
-    };
-  }
-  const pkg = packages.find((item) => item.slug === route.slug);
-  return { package: pkg ? publicPackage(pkg) : null };
-}
-
-async function getDevPageData(route, apiBase) {
-  if (!apiBase) return {};
-  try {
-    if (route.kind === 'package') {
-      const response = await fetch(
-        apiBase.replace(/\/+$/, '') + '/packages/' + encodeURIComponent(route.slug),
-        { signal: AbortSignal.timeout(4000) },
-      );
-      if (!response.ok) return {};
-      const payload = await response.json();
-      return payload.package ? { package: publicPackage(payload.package) } : {};
-    }
-    return pageDataForRoute(route, [...await getBuildPackages(apiBase, 4000)]);
-  } catch (error) {
-    console.warn(`[SEO prerender] Package data unavailable for ${route.path}: ${error.message}`);
-    return {};
-  }
 }
 
 function seoPageMiddleware(getPage) {
@@ -223,14 +161,7 @@ function pageSeoPlugin() {
         const { renderSeoPage } = await server.ssrLoadModule('/src/seoPrerender.jsx');
         const template = await readFile(join(config.root, 'index.html'), 'utf8');
         const transformed = await server.transformIndexHtml(url, template);
-        const configuredApiBase = process.env.PACKAGE_SEO_API_URL || server.config.env.VITE_API_URL || '/api';
-        const apiBase = new URL(configuredApiBase, 'http://localhost:5000').toString();
-        const pageData = await getDevPageData(route, apiBase);
-        const pkg = pageData.package;
-        const detailSeo = pkg
-          ? getPackageDetailSeo(pkg, getPackageImage(pkg), getPackageImageAlt(getPackageImage(pkg), pkg.name))
-          : undefined;
-        return renderPageHtml(transformed, route.path, pageData, renderSeoPage, detailSeo);
+        return renderPageHtml(transformed, url, renderSeoPage);
       }));
       server.middlewares.use('/sitemap.xml', async (req, res, next) => {
         if (!['GET', 'HEAD'].includes(req.method)) return next();
@@ -259,53 +190,50 @@ function pageSeoPlugin() {
       return setPageSeo(html, context.originalUrl ?? '/');
     },
     async writeBundle({ dir }) {
-      const apiBase = process.env.PACKAGE_SEO_API_URL || config.env.VITE_API_URL;
-      if (!apiBase) {
-        throw new Error('Set PACKAGE_SEO_API_URL to the public package catalogue API before building SEO routes.');
+      const runtimeApi = config.env.VITE_API_URL ?? '';
+      const apiBase = process.env.PACKAGE_SEO_API_URL || (/^https?:\/\//i.test(runtimeApi) ? runtimeApi : '');
+      if (apiBase && !/^https?:\/\//i.test(apiBase)) {
+        throw new Error('PACKAGE_SEO_API_URL must be an absolute HTTP or HTTPS API URL.');
       }
-      try {
-        new URL(apiBase);
-      } catch {
-        throw new Error('Set PACKAGE_SEO_API_URL to an absolute public package catalogue URL before building SEO routes.');
-      }
-      const packages = [...await getBuildPackages(apiBase)];
+      const packages = apiBase ? [...await getBuildPackages(apiBase)] : [];
       const html = await readFile(join(dir, 'index.html'), 'utf8');
       const packagesDir = join(dir, 'packages');
       const blogDir = join(dir, 'blog');
       await mkdir(packagesDir, { recursive: true });
       await mkdir(blogDir, { recursive: true });
-      const renderServer = await createServer({ root: config.root, configFile: false, appType: 'custom', ssr,
-        server: { middlewareMode: true, hmr: false, watch: null }, plugins: [react()] });
+      const renderServer = await createServer({
+        root: config.root,
+        configFile: false,
+        appType: 'custom',
+        cacheDir: config.cacheDir + '-prerender',
+        ssr,
+        server: { middlewareMode: true, hmr: false, watch: null },
+        plugins: [react()],
+      });
       try {
         const { renderBlog } = await renderServer.ssrLoadModule('/src/blogPrerender.jsx');
         const { renderSeoPage } = await renderServer.ssrLoadModule('/src/seoPrerender.jsx');
-        const homeData = pageDataForRoute({ kind: 'home', path: '/' }, packages);
-        const packagesData = pageDataForRoute({ kind: 'packages', path: '/packages' }, packages);
-        const homeHtml = renderPageHtml(html, '/', homeData, renderSeoPage);
-        const packagesHtml = renderPageHtml(html, '/packages', packagesData, renderSeoPage);
+        const homeHtml = renderPageHtml(html, '/', renderSeoPage);
+        const packagesHtml = renderPageHtml(html, '/packages', renderSeoPage);
+        const packageShell = renderPageHtml(html, '/packages/itinerary', renderSeoPage);
         const publicRoutes = ['/experiences', '/guide', '/about', '/contact'];
         const sitemap = await readFile(join(config.root, 'public', 'sitemap.xml'), 'utf8');
-        const blogHtml = setPageBootstrap(
-          await renderBlogPage(setPageSeo(html, '/blog'), '/blog', renderBlog),
-          {},
-        );
+        const blogHtml = await renderBlogPage(setPageSeo(html, '/blog'), '/blog', renderBlog);
         const missingPath = '/blog/article-not-found';
-        const missingHtml = setPageBootstrap(
-          await renderBlogPage(setPageSeo(html, missingPath), missingPath, renderBlog),
-          {},
-        );
+        const missingHtml = await renderBlogPage(setPageSeo(html, missingPath), missingPath, renderBlog);
 
         await Promise.all([
           writeFile(join(dir, 'index.html'), homeHtml),
           writeFile(join(dir, 'packages.html'), packagesHtml),
           writeFile(join(packagesDir, 'index.html'), packagesHtml),
-          writeFile(join(dir, 'admin-shell.html'), setPageBootstrap(setPageSeo(html, '/admin'), {})),
+          writeFile(join(dir, 'package-shell.html'), packageShell),
+          writeFile(join(dir, 'admin-shell.html'), setPageSeo(html, '/admin')),
           writeFile(join(dir, 'blog.html'), blogHtml),
           writeFile(join(blogDir, 'index.html'), blogHtml),
           writeFile(join(dir, 'blog-404.html'), missingHtml),
           writeFile(join(dir, 'sitemap.xml'), addSeoSitemap(sitemap, packages)),
           ...publicRoutes.map(async (route) => {
-            const pageHtml = setPageBootstrap(setPageSeo(html, route), {});
+            const pageHtml = setPageSeo(html, route);
             const pagePath = route.slice(1);
             const pageDir = join(dir, pagePath);
             await mkdir(pageDir, { recursive: true });
@@ -318,18 +246,14 @@ function pageSeoPlugin() {
             const path = '/blog/' + post.slug;
             const detailDir = join(blogDir, post.slug);
             await mkdir(detailDir, { recursive: true });
-            const detailHtml = setPageBootstrap(
-              await renderBlogPage(setPageSeo(html, path, getBlogPostSeo(post)), path, renderBlog),
-              {},
-            );
+            const detailHtml = await renderBlogPage(setPageSeo(html, path, getBlogPostSeo(post)), path, renderBlog);
             await writeFile(join(detailDir, 'index.html'), detailHtml);
           }),
           ...packages.map(async (pkg) => {
             const path = '/packages/' + encodeURIComponent(pkg.slug);
-            const pageData = pageDataForRoute({ kind: 'package', path, slug: pkg.slug }, packages);
             const image = getPackageImage(pkg);
             const seo = getPackageDetailSeo(pkg, image, getPackageImageAlt(image, pkg.name));
-            const detailHtml = renderPageHtml(html, path, pageData, renderSeoPage, seo);
+            const detailHtml = renderPageHtml(html, path, renderSeoPage, seo);
             const detailDir = join(packagesDir, pkg.slug);
             await mkdir(detailDir, { recursive: true });
             await Promise.all([
@@ -356,6 +280,16 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true,
+        configure(proxy) {
+          proxy.on('error', (error, _request, response) => {
+            if (error.code !== 'ECONNREFUSED' || !response?.writeHead || response.headersSent) return;
+            response.writeHead(503, {
+              'Content-Type': 'application/json',
+              'Cache-Control': 'no-store',
+            });
+            response.end(JSON.stringify({ success: false, message: 'The backend API is unavailable.' }));
+          });
+        },
       },
     },
   }

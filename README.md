@@ -56,12 +56,11 @@ cd backend
 # Install dependencies (if not already installed)
 npm install
 
-# Seed Admin Account, 15 Packages, and Reviews in one command:
-npm run seed
-
 # Start development server:
 npm run dev
 ```
+- Development uses local MongoDB at `mongodb://127.0.0.1:27017/makeyoukashitrip` by default. Use `DEV_MONGO_URI` to point development at another database.
+- If the local catalogue is empty, set `MONGO_URI` to your development database before running `npm run seed:packages`.
 - **Backend API URL**: `http://localhost:5000`
 - **Health Check**: `http://localhost:5000/api/health`
 
@@ -85,7 +84,9 @@ npm run dev
 
 ### Public page metadata in production builds
 
-Vite writes route-specific HTML metadata for the public pages and blog articles during the frontend build. To also generate metadata pages for every package, set PACKAGE_SEO_API_URL to the public catalog API base, including /api, before running npm run build. Use the same catalog as the frontend and rebuild after catalog changes. Without this setting, package metadata is resolved from the live API in the browser; page content itself is rendered by the React app.
+Package cards and itineraries load from the backend API at runtime. The frontend uses `/api` by default, and Vite forwards it to the local backend in dev and preview.
+
+Set `PACKAGE_SEO_API_URL` to the catalogue API base, including `/api`, to generate package detail metadata and sitemap entries during the frontend build. With the default `/api` runtime configuration, a plain `npm run build` works with the backend stopped. See the [publishing guide](docs/seo/blog-publishing-guide.md) for hosting existing and newly added package URLs.
 
 ## 🔐 Admin Access
 

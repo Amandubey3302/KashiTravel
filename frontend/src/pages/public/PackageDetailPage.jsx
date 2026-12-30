@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   Clock,
@@ -20,6 +20,7 @@ import {
   Heart
 } from 'lucide-react';
 import client from '../../api/client';
+import usePackageAvailability from '../../api/usePackageAvailability';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { getPackageGalleryImages, getPackageImageAlt, getResponsiveImageSrcSet, FALLBACK_IMAGE } from '../../utils/imageHelper';
 import PageSeo from '../../components/common/PageSeo';
@@ -37,18 +38,17 @@ const unavailablePackageSeo = {
   robots: 'noindex, follow',
 };
 
-export default function PackageDetailPage({ initialPackage = null } = {}) {
+export default function PackageDetailPage() {
   const { slug } = useParams();
-  const matchingPackage = initialPackage?.slug === slug ? initialPackage : null;
-  return <PackageDetails key={slug} slug={slug} initialPackage={matchingPackage} />;
+  return <PackageDetails key={slug} slug={slug} />;
 }
 
-function PackageDetails({ slug, initialPackage }) {
-  const [result, setResult] = useState(() => initialPackage
-    ? { status: 'ready', pkg: initialPackage }
-    : { status: 'loading' });
+function PackageDetails({ slug }) {
+  const [result, setResult] = useState({ status: 'loading' });
   const [retryCount, setRetryCount] = useState(0);
   const { status, pkg } = result;
+  const showPackageError = useCallback(() => setResult({ status: 'error' }), []);
+  usePackageAvailability(status === 'ready', showPackageError);
   const images = useMemo(() => getPackageGalleryImages(pkg), [pkg]);
   const seo = useMemo(() => (pkg
     ? getPackageDetailSeo(pkg, images[0], getPackageImageAlt(images[0], pkg.name))
@@ -86,12 +86,10 @@ function PackageDetails({ slug, initialPackage }) {
       try {
         const { data } = await client.get('/packages/' + encodeURIComponent(slug), { signal: controller.signal });
         if (controller.signal.aborted) return;
-        setResult(data.package ? { status: 'ready', pkg: data.package } : { status: 'error' });
+        setResult(data?.package?.slug ? { status: 'ready', pkg: data.package } : { status: 'error' });
       } catch (error) {
         if (controller.signal.aborted) return;
-        setResult((current) => current.status === 'ready'
-          ? current
-          : { status: error.response?.status === 404 ? 'missing' : 'error' });
+        setResult({ status: error.response?.status === 404 ? 'missing' : 'error' });
       }
     }
 
@@ -106,6 +104,7 @@ function PackageDetails({ slug, initialPackage }) {
   if (status === 'loading') {
     return (
       <div className="min-h-screen bg-[#FAF7F2] py-20">
+        <h1 className="sr-only">Yatra Package Details</h1>
         <LoadingSpinner text="Retrieving Sacred Itinerary Details..." />
       </div>
     );

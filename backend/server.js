@@ -62,6 +62,7 @@ if (process.env.NODE_ENV !== 'production') {
 app.get('/api/health', (req, res) => {
   const dbConnected = mongoose.connection.readyState === 1;
 
+  res.set('Cache-Control', 'no-store');
   res.status(dbConnected ? 200 : 503).json({
     status: dbConnected ? 'online' : 'database_disconnected',
     message: dbConnected

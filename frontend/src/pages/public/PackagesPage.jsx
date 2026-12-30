@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Filter, Sparkles, SlidersHorizontal, RefreshCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import client from '../../api/client';
+import usePackageAvailability from '../../api/usePackageAvailability';
 import PackageCard from '../../components/common/PackageCard';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { getPackagePage } from '../../seo';
@@ -19,21 +20,24 @@ const categories = [
 const pageSize = 9;
 const paginationClass = 'flex items-center space-x-1 px-5 py-2.5 rounded-xl font-bold text-sm shadow-md bg-maroon-800 text-gold-200 hover:bg-maroon-900';
 
-export default function PackagesPage({ initialPackages = null, initialTotalPages = 1 } = {}) {
+export default function PackagesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search')?.trim() ?? '';
   const selectedCategory = searchParams.get('category') || 'All';
   const selectedSort = searchParams.get('sort') || 'default';
   const currentPage = getPackagePage(searchParams);
   const hasFilters = Boolean(search || selectedCategory !== 'All' || selectedSort !== 'default');
-  const hasInitialPackages = Array.isArray(initialPackages)
-    && currentPage === 1
-    && !hasFilters;
-  const [packages, setPackages] = useState(() => hasInitialPackages ? initialPackages : []);
-  const [loading, setLoading] = useState(!hasInitialPackages);
+  const [packages, setPackages] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [totalPages, setTotalPages] = useState(hasInitialPackages ? initialTotalPages : 1);
+  const [totalPages, setTotalPages] = useState(1);
   const [retryCount, setRetryCount] = useState(0);
+
+  const showPackageError = useCallback(() => {
+    setPackages([]);
+    setError('Unable to load yatra packages. Please try again.');
+  }, []);
+  usePackageAvailability(!loading && packages.length > 0, showPackageError);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -42,13 +46,14 @@ export default function PackagesPage({ initialPackages = null, initialTotalPages
     if (selectedSort !== 'default') params.sort = selectedSort;
     if (search) params.search = search;
 
-    if (!hasInitialPackages) setLoading(true);
+    setLoading(true);
     setError('');
 
     async function fetchPackages() {
       try {
         const { data } = await client.get('/packages', { params, signal: controller.signal });
         if (controller.signal.aborted) return;
+        if (!Array.isArray(data?.packages)) throw new Error('Invalid package response');
 
         const lastPage = data.totalPages || 1;
         if (currentPage > lastPage) {
@@ -60,15 +65,11 @@ export default function PackagesPage({ initialPackages = null, initialTotalPages
           return;
         }
 
-        setPackages(data.packages ?? []);
+        setPackages(data.packages);
         setTotalPages(lastPage);
-      } catch (error) {
+      } catch {
         if (controller.signal.aborted) return;
-        console.error('Failed to load packages:', error);
-        if (!hasInitialPackages) {
-          setError('Unable to load yatra packages. Please try again.');
-          setPackages([]);
-        }
+        showPackageError();
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -76,7 +77,7 @@ export default function PackagesPage({ initialPackages = null, initialTotalPages
 
     fetchPackages();
     return () => controller.abort();
-  }, [currentPage, search, selectedCategory, selectedSort, retryCount, setSearchParams, hasInitialPackages]);
+  }, [currentPage, search, selectedCategory, selectedSort, retryCount, setSearchParams, showPackageError]);
 
   function setFilter(key, value) {
     const next = new URLSearchParams(searchParams);
@@ -193,9 +194,9 @@ export default function PackagesPage({ initialPackages = null, initialTotalPages
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {loading ? (
           <LoadingSpinner text="Loading yatra packages..." />
-        ) : error && packages.length === 0 ? (
+        ) : error ? (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center max-w-lg mx-auto">
-            <p className="text-red-700 font-medium mb-3">{error}</p>
+            <p role="status" className="text-red-700 font-medium mb-3">{error}</p>
             <button
               onClick={() => setRetryCount((count) => count + 1)}
               className="inline-flex items-center space-x-2 bg-maroon-700 text-white px-4 py-2 rounded-lg text-xs font-semibold"
@@ -206,11 +207,6 @@ export default function PackagesPage({ initialPackages = null, initialTotalPages
           </div>
         ) : packages.length > 0 ? (
           <>
-            {error && (
-              <p role="status" className="text-center text-xs text-stone-500 mb-4">
-                Live package data is temporarily unavailable. Confirm current prices and availability before booking.
-              </p>
-            )}
             <div className="flex items-center justify-between mb-6">
               <p className="text-sm text-stone-600 font-medium">
                 Showing <span className="font-bold text-maroon-900">{packages.length}</span> pilgrimage itineraries

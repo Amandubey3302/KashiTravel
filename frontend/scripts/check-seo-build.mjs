@@ -31,7 +31,6 @@ async function readPage(relativePath) {
   const canonical = attr(one('canonical', (node) => node.tagName === 'link' && attr(node, 'rel') === 'canonical'), 'href');
   const root = one('#root', (node) => attr(node, 'id') === 'root');
   const headings = [...walk(root)].filter((node) => node.tagName === 'h1');
-  const bootstrap = one('page bootstrap', (node) => node.tagName === 'script' && attr(node, 'id') === 'page-bootstrap');
 
   assert(title.length > 0, `${relativePath}: title must not be empty.`);
   assert(description?.length > 0, `${relativePath}: meta description must not be empty.`);
@@ -39,14 +38,12 @@ async function readPage(relativePath) {
   assert.equal(headings.length, 1, `${relativePath}: expected one prerendered H1, found ${headings.length}.`);
   assert(textContent(headings[0]).length > 0, `${relativePath}: prerendered H1 must have text.`);
 
-  let pageData;
-  try {
-    pageData = JSON.parse(textContent(bootstrap) || '{}');
-  } catch {
-    assert.fail(`${relativePath}: page bootstrap must contain valid JSON.`);
-  }
+  assert(!nodes.some((node) => attr(node, 'id') === 'page-bootstrap'),
+    `${relativePath}: package data must be requested from the API.`);
+  assert(![...walk(root)].some((node) => node.tagName === 'a' && textContent(node) === 'View Yatra'),
+    `${relativePath}: package cards must come from the API.`);
 
-  return { canonical, pageData };
+  return { canonical, heading: textContent(headings[0]) };
 }
 
 for (const [relativePath, canonical] of [
@@ -62,14 +59,13 @@ for (const [relativePath, canonical] of [
 const sitemap = await readFile(path.join(distDir, 'sitemap.xml'), 'utf8');
 const packageUrls = [...sitemap.matchAll(new RegExp(`<loc>${origin}/packages/([^<]+)</loc>`, 'g'))]
   .map((match) => decodeURIComponent(match[1]));
-assert(packageUrls.length > 0, 'Sitemap must contain package detail URLs.');
 assert.equal(new Set(packageUrls).size, packageUrls.length, 'Sitemap must not repeat package detail URLs.');
 
 for (const slug of packageUrls) {
   const relativePath = path.join('packages', slug, 'index.html');
   const page = await readPage(relativePath);
   assert.equal(page.canonical, `${origin}/packages/${encodeURIComponent(slug)}`, `${relativePath}: canonical mismatch.`);
-  assert.equal(page.pageData.package?.slug, slug, `${relativePath}: page bootstrap package slug mismatch.`);
+  assert.equal(page.heading, 'Yatra Package Details', `${relativePath}: static page must wait for the API.`);
 }
 
 console.log(`SEO package routes passed: ${packageUrls.length}`);

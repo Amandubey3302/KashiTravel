@@ -17,35 +17,40 @@ const slugify = (text) => {
 exports.getPackages = async (req, res, next) => {
   try {
     const { featured, category, type, search, sort, page = 1, limit = 9 } = req.query;
+    const pageNum = /^\d+$/.test(String(page)) && !Array.isArray(page) ? Number(page) : NaN;
+    const limitNum = /^\d+$/.test(String(limit)) && !Array.isArray(limit) ? Number(limit) : NaN;
+    const skip = (pageNum - 1) * limitNum;
+    if (!Number.isSafeInteger(skip) || pageNum < 1 || limitNum < 1 || limitNum > 100) {
+      return res.status(400).json({ success: false, message: 'Use a positive page and a limit from 1 to 100.' });
+    }
+    if (search !== undefined && typeof search !== 'string') {
+      return res.status(400).json({ success: false, message: 'Search must be a single text value.' });
+    }
+
     const filter = {};
 
-    // --- Tera Purana Filter Logic ---
     if (featured !== undefined) {
       filter.featured = featured === 'true';
     }
 
-    if (category && category !== 'All') {
+    if (typeof category === 'string' && category && category !== 'All') {
       filter.category = category;
     }
 
-    if (type && type !== 'All') {
+    if (typeof type === 'string' && type && type !== 'All') {
       filter.type = type;
     }
 
-    if (search) {
+    const searchText = search?.trim();
+    if (searchText) {
+      const literal = searchText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { destinations: { $in: [new RegExp(search, 'i')] } },
-        { overview: { $regex: search, $options: 'i' } }
+        { name: { $regex: literal, $options: 'i' } },
+        { destinations: { $regex: literal, $options: 'i' } },
+        { overview: { $regex: literal, $options: 'i' } }
       ];
     }
 
-    // --- Pagination Logic (Naya) ---
-    const pageNum = parseInt(page, 10);
-    const limitNum = parseInt(limit, 10);
-    const skip = (pageNum - 1) * limitNum;
-
-    // --- Tera Purana Sorting Logic ---
     let query = Package.find(filter);
 
     if (sort === 'price-asc') {
@@ -64,7 +69,6 @@ exports.getPackages = async (req, res, next) => {
       query.skip(skip).limit(limitNum).exec()
     ]);
 
-    // --- Response (Updated) ---
     res.status(200).json({
       success: true,
       count: packages.length,
@@ -170,10 +174,6 @@ exports.updatePackage = async (req, res, next) => {
     const { id } = req.params;
     const data = { ...req.body };
 
-    // If name changed and slug not explicitly updated, update slug safely
-    if (data.name && !data.slug) {
-      data.slug = slugify(data.name);
-    }
     if (data.price !== undefined) {
       if (typeof data.price === 'object' && data.price !== null) {
         data.price = Number(data.price.standard || data.price.budget || data.price.premium) || 0;
