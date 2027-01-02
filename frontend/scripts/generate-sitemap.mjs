@@ -36,7 +36,7 @@ if (!['http:', 'https:'].includes(siteUrl.protocol) || siteUrl.username || siteU
 }
 const origin = siteUrl.origin;
 const apiBase = (process.env.API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
-const routes = ['/', '/packages', '/experiences', '/guide', '/blog', '/about', '/contact'];
+const routes = ['/', '/packages', '/experiences', '/guide', '/blog', '/about', '/contact', '/privacy'];
 for (const post of blogPosts) routes.push(`/blog/${encodeURIComponent(post.slug)}`);
 const slugs = new Set();
 const pageLimit = 100;

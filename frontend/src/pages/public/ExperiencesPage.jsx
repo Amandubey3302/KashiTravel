@@ -107,9 +107,9 @@ export default function ExperiencesPage() {
               </p>
 
               <div className="pt-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-stone-700 mb-2">
                   What to Check Before You Go:
-                </h4>
+                </h3>
                 <ul className="space-y-1.5 text-xs sm:text-sm text-stone-600">
                   {exp.highlights.map((h, i) => (
                     <li key={i} className="flex items-center space-x-2">

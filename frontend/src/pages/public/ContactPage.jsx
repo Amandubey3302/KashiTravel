@@ -101,9 +101,9 @@ export default function ContactPage() {
           {/* Contact Details (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gold-200 space-y-6">
-              <h3 className="font-playfair font-bold text-2xl text-maroon-900 pb-3 border-b border-gold-100">
+              <h2 className="font-playfair font-bold text-2xl text-maroon-900 pb-3 border-b border-gold-100">
                 Contact Details
-              </h3>
+              </h2>
 
               <div className="space-y-4 text-sm text-stone-700">
                 <div className="flex items-start space-x-4">
@@ -111,9 +111,9 @@ export default function ContactPage() {
                     <MapPin className="w-5 h-5 text-saffron-600" />
                   </div>
                   <div>
-                    <h5 className="font-bold text-maroon-950">Varanasi Service Area</h5>
+                    <h3 className="font-bold text-maroon-950">Address in Kashi</h3>
                     <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">
-                      Varanasi and nearby pilgrimage destinations. The mailing location is not a walk-in office; please contact us to plan your itinerary and pickup.
+                      Ravidrapuri near smile dental, Varanasi, 221010, Uttar Pradesh
                     </p>
                   </div>
                 </div>
@@ -123,7 +123,7 @@ export default function ContactPage() {
                     <Phone className="w-5 h-5 text-saffron-600" />
                   </div>
                   <div>
-                    <h5 className="font-bold text-maroon-950">Phone / WhatsApp</h5>
+                    <h3 className="font-bold text-maroon-950">Phone / WhatsApp</h3>
                     <p className="text-xs text-stone-600 mt-0.5">
                       <a href="tel:+916391123302" className="text-maroon-800 font-semibold hover:underline block">
                         +91 63911 23302
@@ -137,7 +137,7 @@ export default function ContactPage() {
                     <Mail className="w-5 h-5 text-saffron-600" />
                   </div>
                   <div>
-                    <h5 className="font-bold text-maroon-950">Email Inquiries</h5>
+                    <h3 className="font-bold text-maroon-950">Email Inquiries</h3>
                     <p className="text-xs text-stone-600 mt-0.5">
                       <a href="mailto:makeyourkashitrip9@gmail.com" className="hover:underline">
                         makeyourkashitrip9@gmail.com
@@ -184,9 +184,9 @@ export default function ContactPage() {
           {/* Inquiry Form (7 cols) */}
           <div className="lg:col-span-7">
             <div className="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-gold-200">
-              <h3 className="font-playfair font-bold text-2xl text-maroon-900 mb-2">
+              <h2 className="font-playfair font-bold text-2xl text-maroon-900 mb-2">
                 Send Us a Sacred Inquiry
-              </h3>
+              </h2>
               <p className="text-xs sm:text-sm text-stone-600 mb-6">
                 Share your travel dates, destinations, group size and preferences. Include any questions about darshan, rituals, pickup or package inclusions.
               </p>
@@ -194,9 +194,9 @@ export default function ContactPage() {
               {success ? (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-8 text-center space-y-3">
                   <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
-                  <h4 className="font-playfair font-bold text-xl text-emerald-900">
+                  <h3 className="font-playfair font-bold text-xl text-emerald-900">
                     हर हर महादेव! Inquiry Received Successfully
-                  </h4>
+                  </h3>
                   <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto">
                     Thank you for reaching out to Make You Kashi Trip. Our coordinator will contact you shortly with customized guidance.
                   </p>

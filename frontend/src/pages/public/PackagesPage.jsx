@@ -67,9 +67,13 @@ export default function PackagesPage() {
 
         setPackages(data.packages);
         setTotalPages(lastPage);
-      } catch {
+      } catch (requestError) {
         if (controller.signal.aborted) return;
-        showPackageError();
+        if (requestError?.code === 'ECONNABORTED') {
+          setError('Package request timed out. Please try again.');
+        } else {
+          showPackageError();
+        }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }

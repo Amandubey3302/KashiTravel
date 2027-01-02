@@ -3,6 +3,7 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const compression = require('compression');
 const morgan = require('morgan');
 const mongoose = require('mongoose');
 
@@ -18,6 +19,18 @@ const reviewRoutes = require('./routes/reviewRoutes');
 
 // Initialize app
 const app = express();
+
+if (process.env.NODE_ENV === 'production') {
+  app.use((req, res, next) => {
+    const forwardedProto = (req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+    const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    if (forwardedProto && forwardedProto !== 'https') {
+      return res.redirect(301, `https://${host}${req.originalUrl}`);
+    }
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+    next();
+  });
+}
 
 // CORS configuration
 const developmentOrigins = [
@@ -49,6 +62,8 @@ app.use(
   })
 );
 
+app.use(compression());
+
 // Body parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -63,6 +78,7 @@ app.get('/api/health', (req, res) => {
   const dbConnected = mongoose.connection.readyState === 1;
 
   res.set('Cache-Control', 'no-store');
+  res.set('Vary', 'Origin');
   res.status(dbConnected ? 200 : 503).json({
     status: dbConnected ? 'online' : 'database_disconnected',
     message: dbConnected

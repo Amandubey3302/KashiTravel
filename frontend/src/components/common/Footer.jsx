@@ -56,9 +56,9 @@ export default function Footer() {
 
           {/* Sacred Yatras */}
           <div>
-            <h4 className="font-playfair font-bold text-lg text-gold-300 mb-4 tracking-wide border-b border-gold-500/30 pb-2">
+            <h2 className="font-playfair font-bold text-lg text-gold-300 mb-4 tracking-wide border-b border-gold-500/30 pb-2">
               Sacred Circuits
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-sm text-stone-300">
               <li>
                 <Link to="/packages/divine-kashi-darshan-3d2n" className="hover:text-gold-400 transition-colors">
@@ -95,9 +95,9 @@ export default function Footer() {
 
           {/* Temple Guide & Quick Links */}
           <div>
-            <h4 className="font-playfair font-bold text-lg text-gold-300 mb-4 tracking-wide border-b border-gold-500/30 pb-2">
+            <h2 className="font-playfair font-bold text-lg text-gold-300 mb-4 tracking-wide border-b border-gold-500/30 pb-2">
               Pilgrim Resources
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-sm text-stone-300">
               <li>
                 <Link to="/guide" className="hover:text-gold-400 transition-colors">
@@ -129,18 +129,23 @@ export default function Footer() {
                   • Custom Private Group Yatras
                 </Link>
               </li>
+              <li>
+                <Link to="/privacy" className="hover:text-gold-400 transition-colors">
+                  • Privacy Policy
+                </Link>
+              </li>
             </ul>
           </div>
 
           {/* Pilgrimage Helpdesk Contact */}
           <div>
-            <h4 className="font-playfair font-bold text-lg text-gold-300 mb-4 tracking-wide border-b border-gold-500/30 pb-2">
+            <h2 className="font-playfair font-bold text-lg text-gold-300 mb-4 tracking-wide border-b border-gold-500/30 pb-2">
               Kashi Helpdesk
-            </h4>
+            </h2>
             <div className="space-y-3 text-sm text-stone-300">
               <div className="flex items-start space-x-3">
                 <MapPin className="w-5 h-5 text-saffron-400 shrink-0 mt-0.5" />
-                <span>Varanasi service area and nearby pilgrimage routes. Contact us to arrange your itinerary and pickup.</span>
+                <span>Ravidrapuri near smile dental, Varanasi, 221010, Uttar Pradesh</span>
               </div>
               <div className="flex items-center space-x-3">
                 <Phone className="w-5 h-5 text-saffron-400 shrink-0" />

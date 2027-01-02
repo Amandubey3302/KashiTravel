@@ -4,11 +4,14 @@ const Package = require('../models/Package');
 const slugify = (text) => {
   return text
     .toString()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toString()
     .toLowerCase()
     .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w-]+/g, '')
-    .replace(/--+/g, '-');
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .replace(/-{2,}/g, '-');
 };
 
 // @desc    Get all packages (with query filters)
@@ -16,6 +19,7 @@ const slugify = (text) => {
 // @access  Public
 exports.getPackages = async (req, res, next) => {
   try {
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     const { featured, category, type, search, sort, page = 1, limit = 9 } = req.query;
     const pageNum = /^\d+$/.test(String(page)) && !Array.isArray(page) ? Number(page) : NaN;
     const limitNum = /^\d+$/.test(String(limit)) && !Array.isArray(limit) ? Number(limit) : NaN;
@@ -88,6 +92,7 @@ exports.getPackages = async (req, res, next) => {
 // @access  Public
 exports.getPackageBySlug = async (req, res, next) => {
   try {
+    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=900');
     const { slug } = req.params;
     let pkg = await Package.findOne({ slug: slug.toLowerCase() });
 
@@ -97,6 +102,7 @@ exports.getPackageBySlug = async (req, res, next) => {
     }
 
     if (!pkg) {
+      res.set('Cache-Control', 'no-store');
       return res.status(404).json({
         success: false,
         message: `Package not found with identifier '${slug}'`
@@ -122,6 +128,8 @@ exports.createPackage = async (req, res, next) => {
     // Auto-generate slug if missing
     if (!data.slug && data.name) {
       data.slug = slugify(data.name);
+    } else if (typeof data.slug === 'string') {
+      data.slug = slugify(data.slug);
     }
 
     // Ensure unique slug
@@ -173,6 +181,10 @@ exports.updatePackage = async (req, res, next) => {
   try {
     const { id } = req.params;
     const data = { ...req.body };
+
+    if (typeof data.slug === 'string') {
+      data.slug = slugify(data.slug);
+    }
 
     if (data.price !== undefined) {
       if (typeof data.price === 'object' && data.price !== null) {

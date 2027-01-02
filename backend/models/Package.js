@@ -31,7 +31,8 @@ const PackageSchema = new mongoose.Schema(
       required: [true, 'Slug is required'],
       unique: true,
       lowercase: true,
-      trim: true
+      trim: true,
+      match: [/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must contain only lowercase letters, numbers and hyphen-separated words']
     },
     tagline: {
       type: String,

@@ -36,9 +36,13 @@ function resolveSeoRoute(requestUrl) {
   if (path === '/' || path === '/packages') {
     return { path, redirect: path !== pathname && path !== '/' };
   }
+  if (['/experiences', '/guide', '/about', '/contact', '/privacy'].includes(path)) {
+    return { path, redirect: path !== pathname };
+  }
   const match = path.match(/^\/packages\/([a-z0-9_-]+)$/i);
   if (!match) return null;
-  return { path, redirect: path !== pathname };
+  const normalizedPath = '/packages/' + match[1].toLowerCase();
+  return { path: normalizedPath, redirect: path !== pathname || normalizedPath !== path };
 }
 
 function resolveBlogRoute(requestUrl) {
@@ -68,7 +72,7 @@ function blogMiddleware(getPage) {
     const route = resolveBlogRoute(req.url);
     if (!route) return next();
     if (route.redirect) {
-      res.writeHead(308, { Location: route.path + new URL(req.url, 'http://localhost').search });
+      res.writeHead(301, { Location: route.path + new URL(req.url, 'http://localhost').search });
       return res.end();
     }
     try {
@@ -100,7 +104,7 @@ async function getBuildPackages(apiBase) {
       throw new Error('Invalid or changing package catalog during the SEO build');
     }
     for (const pkg of data.packages) {
-      if (typeof pkg.slug !== 'string' || !/^[a-z0-9_-]+$/.test(pkg.slug)
+      if (typeof pkg.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pkg.slug)
           || typeof pkg.name !== 'string' || !pkg.name.trim() || packages.has(pkg.slug)) {
         throw new Error('Invalid or duplicate package entry during the SEO build');
       }
@@ -117,7 +121,7 @@ function seoPageMiddleware(getPage) {
     const route = resolveSeoRoute(req.url);
     if (!route) return next();
     if (route.redirect) {
-      res.writeHead(308, { Location: route.path + new URL(req.url, 'http://localhost').search });
+      res.writeHead(301, { Location: route.path + new URL(req.url, 'http://localhost').search });
       return res.end();
     }
     try {
@@ -180,11 +184,49 @@ function pageSeoPlugin() {
         const seo = route.post ? getBlogPostSeo(route.post) : getPageSeo(route.path);
         return renderBlogPage(setPageSeo(html, route.path, seo), route.path, renderBlog);
       }));
+      server.middlewares.use(async (req, res, next) => {
+        if (!['GET', 'HEAD'].includes(req.method)) return next();
+        const pathname = new URL(req.url, 'http://localhost').pathname;
+        if (pathname === '/api' || pathname.startsWith('/api/')
+          || pathname.startsWith('/@') || pathname.startsWith('/src/') || pathname.startsWith('/node_modules/')
+          || pathname.startsWith('/assets/') || pathname === '/favicon.ico' || pathname === '/robots.txt'
+          || pathname === '/sitemap.xml' || pathname.match(/\.[a-z0-9]+$/i)) return next();
+        const known = ['/', '/packages', '/experiences', '/guide', '/blog', '/about', '/contact', '/privacy']
+          .some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'));
+        if (known) return next();
+        try {
+          const { renderSeoPage } = await server.ssrLoadModule('/src/seoPrerender.jsx');
+          const template = await readFile(join(config.root, 'index.html'), 'utf8');
+          const html = await server.transformIndexHtml(req.url, template);
+          const page = renderPageHtml(html, '/page-not-found', renderSeoPage);
+          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(req.method === 'HEAD' ? undefined : page);
+        } catch (error) {
+          next(error);
+        }
+      });
     },
     configurePreviewServer(server) {
       const output = join(config.root, config.build.outDir);
+      server.middlewares.use((req, res, next) => {
+        const pathname = new URL(req.url, 'http://localhost').pathname;
+        if (pathname.startsWith('/assets/') || pathname.startsWith('/images/')) {
+          res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
+        }
+        next();
+      });
       server.middlewares.use(blogMiddleware(({ valid, path }) => readFile(
         valid ? join(output, path.slice(1), 'index.html') : join(output, 'blog-404.html'), 'utf8')));
+      server.middlewares.use(async (req, res, next) => {
+        if (!['GET', 'HEAD'].includes(req.method)) return next();
+        const pathname = new URL(req.url, 'http://localhost').pathname;
+        if (pathname.startsWith('/assets/') || pathname === '/robots.txt' || pathname === '/sitemap.xml') return next();
+        const knownStaticPrefixes = ['/', '/packages', '/blog', '/experiences', '/guide', '/about', '/contact', '/privacy'];
+        if (knownStaticPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(prefix + '/'))) return next();
+        const html = await readFile(join(output, '404.html'), 'utf8');
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(req.method === 'HEAD' ? undefined : html);
+      });
     },
     transformIndexHtml(html, context) {
       return setPageSeo(html, context.originalUrl ?? '/');
@@ -216,11 +258,12 @@ function pageSeoPlugin() {
         const homeHtml = renderPageHtml(html, '/', renderSeoPage);
         const packagesHtml = renderPageHtml(html, '/packages', renderSeoPage);
         const packageShell = renderPageHtml(html, '/packages/itinerary', renderSeoPage);
-        const publicRoutes = ['/experiences', '/guide', '/about', '/contact'];
+        const publicRoutes = ['/experiences', '/guide', '/about', '/contact', '/privacy'];
         const sitemap = await readFile(join(config.root, 'public', 'sitemap.xml'), 'utf8');
         const blogHtml = await renderBlogPage(setPageSeo(html, '/blog'), '/blog', renderBlog);
         const missingPath = '/blog/article-not-found';
         const missingHtml = await renderBlogPage(setPageSeo(html, missingPath), missingPath, renderBlog);
+        const missingPageHtml = renderPageHtml(html, '/page-not-found', renderSeoPage);
 
         await Promise.all([
           writeFile(join(dir, 'index.html'), homeHtml),
@@ -231,9 +274,10 @@ function pageSeoPlugin() {
           writeFile(join(dir, 'blog.html'), blogHtml),
           writeFile(join(blogDir, 'index.html'), blogHtml),
           writeFile(join(dir, 'blog-404.html'), missingHtml),
+          writeFile(join(dir, '404.html'), missingPageHtml),
           writeFile(join(dir, 'sitemap.xml'), addSeoSitemap(sitemap, packages)),
           ...publicRoutes.map(async (route) => {
-            const pageHtml = setPageSeo(html, route);
+            const pageHtml = renderPageHtml(html, route, renderSeoPage);
             const pagePath = route.slice(1);
             const pageDir = join(dir, pagePath);
             await mkdir(pageDir, { recursive: true });
@@ -273,6 +317,12 @@ function pageSeoPlugin() {
 export default defineConfig({
   plugins: [react(), pageSeoPlugin()],
   ssr,
+  build: {
+    target: 'es2020',
+    cssMinify: 'esbuild',
+    minify: 'esbuild',
+    sourcemap: false,
+  },
   server: {
     port: 5173,
     host: true,
