@@ -60,8 +60,8 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             {/* Brand Logo (Updated to Image) */}
-            <Link to="/" className="flex items-center space-x-3 group">
-              <div className="w-15 h-12 rounded-full overflow-hidden shadow-md border-2 border-gold-400 group-hover:scale-105 transition-transform duration-300 bg-white shrink-0">
+            <Link to="/" className="flex items-center space-x-3 group -ml-2 sm:-ml-4 lg:-ml-6 xl:-ml-8">
+              <div className="w-12 h-12 rounded-full overflow-hidden shadow-md border-2 border-gold-400 group-hover:scale-105 transition-transform duration-300 bg-white shrink-0">
                 <img 
                   src="/images/kashilogo4-96.webp" 
                   alt="Make You Kashi Trip Logo" 
