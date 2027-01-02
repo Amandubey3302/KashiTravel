@@ -22,6 +22,7 @@ const BlogPage = lazy(() => import('./pages/public/BlogPage'));
 const BlogPostPage = lazy(() => import('./pages/public/BlogPostPage'));
 const AboutPage = lazy(() => import('./pages/public/AboutPage'));
 const ContactPage = lazy(() => import('./pages/public/ContactPage'));
+const PrivacyPage = lazy(() => import('./pages/public/PrivacyPage'));
 
 // Admin Pages
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
@@ -90,6 +91,7 @@ export default function App() {
             <Route path="/blog/:slug" element={<BlogPostPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
 

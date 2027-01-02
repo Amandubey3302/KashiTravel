@@ -67,7 +67,7 @@ export default function AboutPage() {
             <div className="w-12 h-12 rounded-full bg-gold-100 text-maroon-800 flex items-center justify-center mx-auto">
               <ShieldCheck className="w-6 h-6 text-gold-600" />
             </div>
-            <h4 className="font-playfair font-bold text-lg text-maroon-900">Clear Package Details</h4>
+            <h3 className="font-playfair font-bold text-lg text-maroon-900">Clear Package Details</h3>
             <p className="text-xs text-stone-600">
               Review the listed price, inclusions and exclusions on each package page before sending a booking request.
             </p>
@@ -77,7 +77,7 @@ export default function AboutPage() {
             <div className="w-12 h-12 rounded-full bg-gold-100 text-maroon-800 flex items-center justify-center mx-auto">
               <Award className="w-6 h-6 text-gold-600" />
             </div>
-            <h4 className="font-playfair font-bold text-lg text-maroon-900">Ritual Information</h4>
+            <h3 className="font-playfair font-bold text-lg text-maroon-900">Ritual Information</h3>
             <p className="text-xs text-stone-600">
               Some itineraries list specific temple visits and rituals. Check each package page for its details.
             </p>
@@ -87,7 +87,7 @@ export default function AboutPage() {
             <div className="w-12 h-12 rounded-full bg-gold-100 text-maroon-800 flex items-center justify-center mx-auto">
               <HeartHandshake className="w-6 h-6 text-gold-600" />
             </div>
-            <h4 className="font-playfair font-bold text-lg text-maroon-900">Route &amp; Pickup Details</h4>
+            <h3 className="font-playfair font-bold text-lg text-maroon-900">Route &amp; Pickup Details</h3>
             <p className="text-xs text-stone-600">
               Check each itinerary for the stated route and pickup/drop points, and ask about arrangements that are important to your group.
             </p>
@@ -97,7 +97,7 @@ export default function AboutPage() {
             <div className="w-12 h-12 rounded-full bg-gold-100 text-maroon-800 flex items-center justify-center mx-auto">
               <BookOpen className="w-6 h-6 text-gold-600" />
             </div>
-            <h4 className="font-playfair font-bold text-lg text-maroon-900">Experiences Across Kashi</h4>
+            <h3 className="font-playfair font-bold text-lg text-maroon-900">Experiences Across Kashi</h3>
             <p className="text-xs text-stone-600">
               Explore the ghats, temple visits and local experiences described on the Experiences page and in package itineraries.
             </p>

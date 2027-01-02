@@ -50,6 +50,11 @@ for (const [relativePath, canonical] of [
   ['index.html', `${origin}/`],
   ['packages/index.html', `${origin}/packages`],
   ['blog/index.html', `${origin}/blog`],
+  ['experiences/index.html', `${origin}/experiences`],
+  ['guide/index.html', `${origin}/guide`],
+  ['about/index.html', `${origin}/about`],
+  ['contact/index.html', `${origin}/contact`],
+  ['privacy/index.html', `${origin}/privacy`],
 ]) {
   const page = await readPage(relativePath);
   assert.equal(page.canonical, canonical, `${relativePath}: canonical mismatch.`);

@@ -61,7 +61,7 @@ export default function Navbar() {
           <div className="flex items-center justify-between">
             {/* Brand Logo (Updated to Image) */}
             <Link to="/" className="flex items-center space-x-3 group -ml-2 sm:-ml-4 lg:-ml-6 xl:-ml-8">
-              <div className="w-12 h-12 rounded-full overflow-hidden shadow-md border-2 border-gold-400 group-hover:scale-105 transition-transform duration-300 bg-white shrink-0">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden shadow-md border-2 border-gold-400 group-hover:scale-105 transition-transform duration-300 bg-white shrink-0">
                 <img 
                   src="/images/kashilogo4-96.webp" 
                   alt="Make You Kashi Trip Logo" 
@@ -76,7 +76,7 @@ export default function Navbar() {
                 />
               </div>
               <div className="flex flex-col">
-                <span className="font-playfair font-bold text-xl sm:text-2xl text-maroon-900 tracking-tight leading-none group-hover:text-maroon-700 transition-colors">
+                <span className="font-playfair font-bold text-base sm:text-xl lg:text-2xl text-maroon-900 tracking-tight leading-none group-hover:text-maroon-700 transition-colors">
                   Make You Kashi Trip
                 </span>
                 <span className="text-[10px] tracking-widest uppercase font-semibold text-gold-700 mt-1">

@@ -12,8 +12,9 @@
         const heroPreload = document.createElement('link');
         heroPreload.rel = 'preload';
         heroPreload.as = 'image';
-        heroPreload.href = '/images/homebg-1600.webp';
-        heroPreload.setAttribute('imagesrcset', '/images/homebg-800.webp 800w, /images/homebg-1600.webp 1600w');
+        heroPreload.href = '/images/homebg-1600.avif';
+        heroPreload.type = 'image/avif';
+        heroPreload.setAttribute('imagesrcset', '/images/homebg-800.avif 800w, /images/homebg-1600.avif 1600w');
         heroPreload.setAttribute('imagesizes', '100vw');
         heroPreload.fetchPriority = 'high';
         document.head.appendChild(heroPreload);

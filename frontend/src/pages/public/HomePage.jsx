@@ -52,9 +52,13 @@ export default function HomePage() {
         if (controller.signal.aborted) return;
         if (!Array.isArray(data?.packages)) throw new Error('Invalid package response');
         setFeaturedPackages(data.packages);
-      } catch {
+      } catch (requestError) {
         if (controller.signal.aborted) return;
-        showPackageError();
+        if (requestError?.code === 'ECONNABORTED') {
+          setPackageError(true);
+        } else {
+          showPackageError();
+        }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -105,18 +109,24 @@ export default function HomePage() {
       {/* HERO SECTION */}
       <section className="relative min-h-[85vh] sm:min-h-[90vh] flex items-center justify-center overflow-hidden">
         {/* Real Spiritual HD Background Image */}
-        <img
-          src="/images/homebg-1600.webp"
-          srcSet="/images/homebg-800.webp 800w, /images/homebg-1600.webp 1600w"
-          sizes="100vw"
-          alt=""
-          aria-hidden="true"
-          width="1600"
-          height="1067"
-          fetchPriority="high"
-          decoding="async"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-        />
+        <picture className="absolute inset-0 w-full h-full">
+          <source
+            type="image/avif"
+            srcSet="/images/homebg-800.avif 800w, /images/homebg-1600.avif 1600w"
+            sizes="100vw"
+          />
+          <img
+            src="/images/homebg-1600.webp"
+            srcSet="/images/homebg-800.webp 800w, /images/homebg-1600.webp 1600w"
+            sizes="100vw"
+            alt="Kashi Vishwanath temple and ghats of Varanasi pilgrimage landscape"
+            width="1600"
+            height="1067"
+            fetchPriority="high"
+            decoding="async"
+            className="w-full h-full object-cover object-center"
+          />
+        </picture>
         {/* Multi-layer Gradient Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-maroon-950 via-maroon-950/70 to-black/40" />
 

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import client from './client';
 
-const checkInterval = 5000;
+const checkInterval = 30000;
 const requestTimeout = 3000;
 
 export default function usePackageAvailability(hasLoadedPackages, onUnavailable) {
@@ -9,6 +9,7 @@ export default function usePackageAvailability(hasLoadedPackages, onUnavailable)
     if (!hasLoadedPackages) return;
 
     let activeRequest;
+    let failedChecks = 0;
 
     async function checkHealth() {
       if (document.hidden || activeRequest) return;
@@ -21,11 +22,19 @@ export default function usePackageAvailability(hasLoadedPackages, onUnavailable)
           signal: request.signal,
           cache: 'no-store',
         });
-        if (!response.ok || (await response.json()).database !== 'connected') {
+        const health = await response.json();
+        const databaseConnected = health.database === 'connected'
+          || health.status === 'online'
+          || health.status === 'ok';
+        if (!response.ok || !databaseConnected) {
           throw new Error('Package backend is unavailable');
         }
+        failedChecks = 0;
       } catch {
-        if (activeRequest === request) onUnavailable();
+        if (activeRequest === request) {
+          failedChecks += 1;
+          if (failedChecks >= 2) onUnavailable();
+        }
       } finally {
         window.clearTimeout(timeout);
         if (activeRequest === request) activeRequest = undefined;

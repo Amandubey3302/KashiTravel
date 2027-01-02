@@ -3,6 +3,26 @@ import { getBlogImage } from './data/blogImages.js';
 
 const origin = 'https://makeyoukashitrip.com';
 const brand = 'Make You Kashi Trip';
+const agencySchema = {
+  '@type': ['Organization', 'LocalBusiness', 'TravelAgency'],
+  '@id': origin + '/#agency',
+  name: brand,
+  url: origin + '/',
+  telephone: '+91-63911-23302',
+  email: 'Makeyourkashitrip@gmail.com',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Ravidrapuri near Smile Dental',
+    addressLocality: 'Varanasi',
+    postalCode: '221010',
+    addressRegion: 'Uttar Pradesh',
+    addressCountry: 'IN',
+  },
+  areaServed: [
+    { '@type': 'City', name: 'Varanasi' },
+    { '@type': 'AdministrativeArea', name: 'Uttar Pradesh' },
+  ],
+};
 const home = {
   title: 'Kashi Vishwanath Darshan in Varanasi | Make You Kashi Trip',
   description: 'Plan a Kashi pilgrimage with temple visits, Ganga Aarti and local experiences. Explore Varanasi tours and journeys to Ayodhya and Prayagraj.',
@@ -81,6 +101,12 @@ const pageSeo = {
       },
     },
   },
+  '/privacy': {
+    title: 'Privacy Policy | Make You Kashi Trip',
+    description: 'Read how Make You Kashi Trip collects, uses and protects information submitted through our website and pilgrimage enquiry forms.',
+    keywords: ['Make You Kashi Trip privacy policy', 'travel website privacy', 'booking enquiry privacy'],
+    schemaType: 'WebPage',
+  },
 };
 
 const packageKeywordTargets = {
@@ -145,13 +171,19 @@ export function getPageSeo(pathname, search = '') {
       imageAlt: page.imageAlt ?? home.imageAlt,
       url,
       canonical: page.canonical ?? url,
-      schema: page.schema ?? {
+      schema: {
         '@context': 'https://schema.org',
-        '@type': schemaType,
-        name: page.title,
-        url,
-        description: page.description,
-        inLanguage: 'en',
+        '@graph': [
+          agencySchema,
+          page.schema ?? {
+            '@type': schemaType,
+            name: page.title,
+            url,
+            description: page.description,
+            inLanguage: 'en-IN',
+            isPartOf: { '@id': origin + '/#website' },
+          },
+        ],
       },
     };
   }
@@ -172,11 +204,18 @@ export function getPageSeo(pathname, search = '') {
     robots: filtered ? 'noindex, follow' : undefined,
     schema: filtered ? undefined : {
       '@context': 'https://schema.org',
-      '@type': isPackages ? 'CollectionPage' : 'WebSite',
-      name: isPackages ? title.split(' | ')[0] : brand,
-      url,
-      description: content.description,
-      ...(isPackages && { isPartOf: { '@type': 'WebSite', name: brand, url: origin + '/' } }),
+      '@graph': [
+        agencySchema,
+        {
+          '@type': isPackages ? 'CollectionPage' : 'WebSite',
+          '@id': url + '#page',
+          name: isPackages ? title.split(' | ')[0] : brand,
+          url,
+          description: content.description,
+          inLanguage: 'en-IN',
+          ...(isPackages && { isPartOf: { '@type': 'WebSite', '@id': origin + '/#website', name: brand, url: origin + '/' } }),
+        },
+      ],
     },
   };
 }
@@ -264,6 +303,29 @@ export function getPackageDetailSeo(pkg, image, imageAlt) {
     { name: 'Yatra Packages', item: origin + '/packages' },
     { name: packageName, item: url },
   ];
+  const priceValue = typeof pkg?.price === 'number'
+    ? pkg.price
+    : Number(pkg?.price?.standard ?? pkg?.price?.budget);
+  const offer = Number.isFinite(priceValue) && priceValue > 0
+    ? {
+        '@type': 'Offer',
+        url,
+        priceCurrency: 'INR',
+        price: priceValue,
+        availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition',
+      }
+    : undefined;
+  const productSchema = {
+    '@type': 'Product',
+    '@id': url + '#package',
+    name: packageName,
+    description,
+    image: previewImage ? [previewImage] : [new URL(home.image, origin).href],
+    brand: { '@type': 'Organization', '@id': origin + '/#agency', name: brand },
+    category: pkg?.category || 'Spiritual tour package',
+    ...(offer && { offers: offer }),
+  };
 
   return {
     title: packageName + (duration ? ' (' + duration + ')' : '') + ' | ' + brand,
@@ -283,10 +345,16 @@ export function getPackageDetailSeo(pkg, image, imageAlt) {
     robots: slug ? undefined : 'noindex, follow',
     schema: {
       '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: crumbs.map((crumb, index) => ({
-        '@type': 'ListItem', position: index + 1, ...crumb,
-      })),
+      '@graph': [
+        agencySchema,
+        productSchema,
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: crumbs.map((crumb, index) => ({
+            '@type': 'ListItem', position: index + 1, ...crumb,
+          })),
+        },
+      ],
     },
   };
 }
@@ -346,6 +414,7 @@ export function getSeoTags(seo, rendered = false) {
   if (seo.url) {
     const image = new URL(seo.image, origin).href;
     tags.push(
+      ['meta', { property: 'og:locale', content: 'en_IN' }],
       ['meta', { property: 'og:type', content: seo.openGraphType ?? 'website' }],
       ['meta', { property: 'og:site_name', content: brand }],
       ['meta', { property: 'og:title', content: seo.title }],
@@ -354,6 +423,9 @@ export function getSeoTags(seo, rendered = false) {
       ['meta', { property: 'og:image', content: image }],
       ['meta', { property: 'og:image:alt', content: seo.imageAlt }],
       ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+      ['meta', { name: 'twitter:title', content: seo.title }],
+      ['meta', { name: 'twitter:description', content: seo.description }],
+      ['meta', { name: 'twitter:image', content: image }],
     );
     if (seo.openGraphType === 'article') {
       tags.push(

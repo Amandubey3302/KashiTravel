@@ -9,11 +9,6 @@ const {
 } = require('../controllers/packageController');
 const { protectAdmin } = require('../middleware/auth');
 
-router.use((req, res, next) => {
-  res.set('Cache-Control', 'no-store');
-  next();
-});
-
 // Public routes
 router.get('/', getPackages);
 router.get('/:slug', getPackageBySlug);
